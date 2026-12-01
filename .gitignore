@@ -1,0 +1,11 @@
+# 임시 파일, 합성 결과, 검사 로그
+tmp/
+
+# Quartus 산출물 (프로젝트를 tmp/ 밖에 만들 때 대비)
+db/
+incremental_db/
+output_files/
+*.qws
+
+# 개인 Claude 설정
+.claude/settings.local.json

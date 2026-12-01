@@ -1,0 +1,1 @@
+source: https://github.com/YosysHQ/picorv32 commit ef203c2b0a3fb793280f5114941416c425c5b461 (2026-11-30 download). License: ISC, see header of picorv32.v
