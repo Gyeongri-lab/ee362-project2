@@ -156,6 +156,10 @@ module tb_alert;
             model(80+k*G); round(P,CX,CENTER,40+k*G,k*G>=`CFG_APPROACH_DELTA ? 2 : 1);
         end
         lose(2);
+        // 16. Intermittent detections never confirm; consecutive ones do.
+        for(k=1;k<=2*C;k=k+1) round((k & 1) ? P : 0,CX,CENTER,40,0);
+        for(k=1;k<=C;k=k+1) round(P,CX,CENTER,40,k<C ? 0 : 1);
+        lose(1);
 
         $display("PASS alert: %0d checked rounds on an actual RV32I core",checked);
         $finish;

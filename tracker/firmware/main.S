@@ -39,6 +39,11 @@ poll:
 
 # Lost target: hold the level until MISS_LIMIT consecutive misses, then reset.
     addi s3, s3, 1
+# Not yet confirmed: confirmation needs consecutive detections, so start over.
+    li t2, @CONFIRM_FRAMES@
+    bge s2, t2, miss_limit
+    li s2, 0
+miss_limit:
     li t2, @MISS_LIMIT@
     blt s3, t2, select
     mv s3, t2

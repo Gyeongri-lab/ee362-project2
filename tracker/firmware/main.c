@@ -43,6 +43,7 @@ int main(void)
                 goto track;
             }
             if (!(flags & 1u)) {
+                if (seen < CONFIRM_FRAMES) seen = 0; /* confirmation needs consecutive frames */
                 if (++miss >= MISS_LIMIT) { miss = MISS_LIMIT; seen = filled = level = flutter = 0; }
             } else {
                 int wx = x - IMAGE_WIDTH / 2, wy = y - IMAGE_HEIGHT / 2;
