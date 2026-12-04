@@ -1,6 +1,0 @@
-{
-  "name": "dihoesil-topic-team",
-  "version": "0.1.0",
-  "author": { "name": "EE362 Project 2 team" },
-  "description": "EE362 Project 2 주제 탐색용 정반합 에이전트 팀 (orchestrator, proposer, critic)"
-}
