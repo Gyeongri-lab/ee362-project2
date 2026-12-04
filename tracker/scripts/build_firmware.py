@@ -31,7 +31,7 @@ def generate_config():
     assert cfg["PAN_DIRECTION"] in (-1, 1) and cfg["TILT_DIRECTION"] in (-1, 1)
     assert all(cfg[k] > 0 for k in ("BOOT_MS", "POLL_MS", "REPLY_TIMEOUT_MS", "CPU_TIMEOUT_MS"))
     assert cfg["CONFIRM_FRAMES"] >= 1 and cfg["MISS_LIMIT"] >= 1 and 0 <= cfg["WORLD_SHIFT"] <= 8
-    assert cfg["BIRD_ID"] not in (0, cfg["TARGET_ID"]) and cfg["HUSKY_ALGORITHM"] in (1, 2)
+    assert 1 <= cfg["BIRD_ID"] <= 65535 and cfg["BIRD_ID"] != cfg["TARGET_ID"] and cfg["HUSKY_ALGORITHM"] in (1, 2)
     assert 0 < cfg["FLUTTER_LIMIT"] < 2048
     assert 0 < cfg["APPROACH_DELTA"] < 2048 and 0 < cfg["MOVE_DELTA"] < 2048
     assert 0 < cfg["DEAD_BAND"] < min(cfg["IMAGE_WIDTH"], cfg["IMAGE_HEIGHT"]) // 2

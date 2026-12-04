@@ -50,8 +50,8 @@ int main(void)
                 miss = 0;
                 if (seen < CONFIRM_FRAMES) seen++;
                 if (flags & 8u) { /* servos move: add camera direction */
-                    wx += PAN_DIRECTION * ((pan - SERVO_CENTER_US) << WORLD_SHIFT);
-                    wy += TILT_DIRECTION * ((tilt - SERVO_CENTER_US) << WORLD_SHIFT);
+                    wx += PAN_DIRECTION * ((pan - SERVO_CENTER_US) * (1 << WORLD_SHIFT));
+                    wy += TILT_DIRECTION * ((tilt - SERVO_CENTER_US) * (1 << WORLD_SHIFT));
                 }
                 int change = size - prev_size;
                 if (filled >= 2) { /* flapping: size change flips sign */

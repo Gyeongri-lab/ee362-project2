@@ -27,7 +27,7 @@ HuskyLens v1 <--UART--> huskylens (요청·검사·대상 선택·프레임 중�
 | 파일 | 내용 |
 |---|---|
 | `rtl/de2_top.v` | 스위치 동기화·리셋·LED·보드 신호·진단 출력 연결 |
-| `rtl/huskylens.v` | **v1** UART 프로토콜, Object Tracking 선택, ID·프레임 검사 |
+| `rtl/huskylens.v` | **v1** UART 프로토콜, 알고리즘 선택(`HUSKY_ALGORITHM`, 기본 Object Tracking), ID·프레임 검사, 새 ID(`BIRD_ID`) 표시 |
 | `rtl/tracker_system.v` | 동일 회차 입력 배포·실제 CPU 3개·다수결·지령 제한·진단 스냅샷 |
 | `rtl/cpu_lane.v` | PicoRV32 한 개, 전용 8KiB 메모리, MMIO |
 | `rtl/servo_pwm.v` | 팬·틸트 펄스, 프레임 경계에서 지령 반영 |
@@ -63,7 +63,7 @@ C 빌드 선택 경로는 `python scripts/build_firmware.py --cc 'riscv32-unknow
 ## 3. 카메라 설정과 v1 통신
 
 1. 카메라를 Micro-USB로 켠다.
-2. 기능 버튼으로 **Object Tracking**을 선택하고 학습 버튼으로 물체 하나를 등록한다. 기본 대상은 **ID 1**이다.
+2. 기능 버튼으로 **Object Tracking**을 선택하고 학습 버튼으로 물체 하나를 등록한다. 기본 대상은 **ID 1**이다. 드론/새 생김새 구분을 쓰려면 `config.json`의 `HUSKY_ALGORITHM`을 2로 바꾸고 카메라도 **Object Recognition**으로 맞춘 뒤 드론을 `TARGET_ID`, 새를 `BIRD_ID`로 학습한다 (../docs/spec.md).
 3. 카메라 일반 설정의 Protocol Type을 **UART 9600**으로 맞추고 저장한다. FPGA 기본값도 9600bps·8N1이다.
 4. 카메라만으로 물체를 움직일 때 추적 박스가 따라오는지 확인한다. 등록 ID는 물체 종류 이름이 아니다.
 
@@ -72,7 +72,7 @@ C 빌드 선택 경로는 `python scripts/build_firmware.py --cc 'riscv32-unknow
 | 순서 | 송신 | 기대 응답 |
 |---|---|---|
 | 연결 확인 | KNOCK `0x2C`, 데이터 없음 | OK `0x2E`, 길이 0 |
-| 알고리즘 선택 | `0x2D`, 데이터 `01 00` | OK `0x2E`, 길이 0 |
+| 알고리즘 선택 | `0x2D`, 데이터 `HUSKY_ALGORITHM` 하위·상위 바이트 (기본 `01 00`) | OK `0x2E`, 길이 0 |
 | 박스 요청 | REQUEST_BLOCKS `0x21`, 데이터 없음 | INFO `0x29` 후 개수만큼 BLOCK `0x2A` |
 
 INFO와 BLOCK은 각각 데이터 10바이트다. INFO에서 결과 수·학습 ID 수·16비트 센서 프레임 번호를 읽는다. BLOCK에서 x/y/폭/높이/ID를 리틀엔디언으로 읽는다.

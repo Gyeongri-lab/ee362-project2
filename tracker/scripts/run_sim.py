@@ -56,13 +56,13 @@ def main():
             # input="" makes subprocess create a real stdin pipe and close it
             # with EOF. Capturing stdout/stderr separately preserves build logs.
             compiled = subprocess.run(command, cwd=work, env=env, input="", capture_output=True,
-                                      text=True, encoding="utf-8", errors="replace", timeout=120)
+                                      text=True, encoding="utf-8", errors="replace", timeout=600)
             (out / f"{top}_compile.log").write_text(compiled.stdout + compiled.stderr, encoding="utf-8")
             if compiled.returncode:
                 print(compiled.stdout + compiled.stderr, end="")
                 raise SystemExit(f"{top} compilation failed (exit {compiled.returncode})")
             result = subprocess.run([str(runner), f"build/{top}.vvp"], cwd=work, input="", text=True,
-                                    encoding="utf-8", errors="replace", capture_output=True, timeout=120, env=env)
+                                    encoding="utf-8", errors="replace", capture_output=True, timeout=600, env=env)
             (out / f"{top}.log").write_text(result.stdout + result.stderr, encoding="utf-8")
             shutil.copy2(work / f"build/{top}.vvp", out / f"{top}.vvp")
             print(result.stdout, end="")

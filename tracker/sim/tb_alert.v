@@ -8,7 +8,7 @@ module tb_alert;
     localparam CX=`CFG_IMAGE_WIDTH/2, CY=`CFG_IMAGE_HEIGHT/2, CENTER=`CFG_SERVO_CENTER_US;
     localparam G=`CFG_APPROACH_DELTA/8+1, D=`CFG_MOVE_DELTA/8+1;
     localparam PS=(D+(1<<`CFG_WORLD_SHIFT)-1)>>`CFG_WORLD_SHIFT, PD=PS<<`CFG_WORLD_SHIFT;
-    localparam DIR=`CFG_PAN_DIRECTION;
+    localparam DIR=`CFG_PAN_DIRECTION, TDIR=`CFG_TILT_DIRECTION;
 
     reg clk=0;
     always #10 clk=~clk;
@@ -22,7 +22,8 @@ module tb_alert;
                  .previous_pan(pan),.previous_tilt(tilt),.result(result),
                  .result_sequence(result_sequence),.trap(trap));
 
-    reg score_hit=0;
+    reg score_hit=0, hit=0;
+    integer n;
     integer checked=0, k, t, score, change, prev_change, size, prev_size;
 
     task round;
@@ -39,6 +40,15 @@ module tb_alert;
             if(result[47:32]!==expect)
                 $fatal(1,"FAIL round %0d flags=%b: expected alert %0d, got %0d",seq,f,expect,result[47:32]);
             checked=checked+1;
+        end
+    endtask
+
+    task model; // firmware flutter score for one detection, counted from the last reset
+        input integer sz;
+        begin
+            n=n+1; change=sz-prev_size;
+            if(n>=3) score=score+(change>prev_change ? change-prev_change : prev_change-change)-(score>>>3);
+            prev_change=change; prev_size=sz;
         end
     endtask
 
@@ -89,11 +99,11 @@ module tb_alert;
         lose(0);
         // 11. Camera classifies the object as the bird ID: level 3 at once,
         //     baseline still alerts; a drone afterwards starts confirmation again.
-        round(B,0,CENTER,40,3);
-        round(B|J,0,CENTER,40,2);
-        round(B,0,CENTER,40,3);
         for(k=1;k<=C;k=k+1) round(P,CX,CENTER,40,k<C ? 0 : 1);
-        lose(1);
+        round(B,0,CENTER,40,3);   // bird while a drone was confirmed (level 1)
+        for(k=1;k<=C;k=k+1) round(P,CX,CENTER,40,k<C ? 0 : 1); // confirmation restarts
+        round(B|J,0,CENTER,40,2);
+        lose(0);
         // 12. Flapping: box size alternates, so the drone-class object is judged a bird.
         score=0; prev_change=0; prev_size=0;
         for(k=1;k<=12;k=k+1) begin
@@ -105,6 +115,26 @@ module tb_alert;
             if(k>=8 && score>=`CFG_FLUTTER_LIMIT) score_hit=1;
         end
         if(!score_hit) $fatal(1,"FAIL flutter test never reached FLUTTER_LIMIT; adjust the test pattern");
+        lose(3);
+        // 13. Same as 8 on the tilt axis: camera follows, world y stays fixed.
+        for(k=1;k<=14;k=k+1) begin
+            y=CY+TDIR*36-TDIR*k*PD; tilt=CENTER+k*PS;
+            round(P|S,CX,CENTER,40,k<C ? 0 : 1);
+        end
+        y=CY; tilt=CENTER;
+        lose(1);
+        // 14. A latched threat (2) is overridden by flapping (3).
+        score=0; n=0; hit=0;
+        for(k=1;k<=C+8;k=k+1) begin model(80); round(P,CX,CENTER,40,k<C ? 0 : 1); end
+        for(k=1;k<=8;k=k+1) begin
+            model(80+k*G); round(P,CX,CENTER,40+k*G,k*G>=`CFG_APPROACH_DELTA ? 2 : 1);
+        end
+        for(k=1;k<=12;k=k+1) begin
+            model(80+8*G+((k & 1) ? 8 : 0));
+            if(score>=`CFG_FLUTTER_LIMIT) hit=1;
+            round(P,CX,CENTER,40+8*G+((k & 1) ? 8 : 0),hit ? 3 : 2);
+        end
+        if(!hit) $fatal(1,"FAIL scene 14 never reached FLUTTER_LIMIT; adjust the test pattern");
         lose(3);
 
         $display("PASS alert: %0d checked rounds on an actual RV32I core",checked);

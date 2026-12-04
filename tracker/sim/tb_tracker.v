@@ -168,6 +168,14 @@ module tb_tracker;
                 $fatal(1,"Round %0d expected %0d/%0d, got %0d/%0d",sequence,expected_pan,expected_tilt,pan_us,tilt_us);
             if(target_valid!==expected_target || comm_error!==expected_comm || round_ok!==expected_ok)
                 $fatal(1,"Round flags incorrect: target=%b comm=%b ok=%b",target_valid,comm_error,round_ok);
+            // Independent expectations for the alert inputs: mode 5 shows only BIRD_ID (2),
+            // mode 6 shows ID2 next to ID1, and every block the camera sends is 40 x 40.
+            if(dut.input_flags[4]!==(mode_copy==5) || (mode_copy==5 && alert_level!==2'd3))
+                $fatal(1,"Bird flag/level wrong: mode=%0d other=%b alert=%0d",mode_copy,dut.input_flags[4],alert_level);
+            if(dut.input_w!==(expected_target ? 40 : 0) || dut.input_h!==(expected_target ? 40 : 0))
+                $fatal(1,"Box size wrong: w=%0d h=%0d",dut.input_w,dut.input_h);
+            if(dut.input_flags[3:2]!=={pwm_enable,1'b0})
+                $fatal(1,"PWM/judge_off flag bits wrong: %b",dut.input_flags[3:2]);
             snapshot=dut.diagnostic_data;
             snapshot_done=snapshot[56+:3];
             snap_r0=snapshot[160+:32];snap_r1=snapshot[192+:32];snap_r2=snapshot[224+:32];
