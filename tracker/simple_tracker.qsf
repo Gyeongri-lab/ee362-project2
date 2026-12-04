@@ -1,0 +1,58 @@
+# Original Terasic DE2: DE2 User Manual 1.6, Tables 4.1/4.2/4.3/4.5/4.7.
+set_global_assignment -name FAMILY "Cyclone II"
+set_global_assignment -name DEVICE EP2C35F672C6
+set_global_assignment -name TOP_LEVEL_ENTITY de2_top
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name VERILOG_INPUT_VERSION VERILOG_2001
+set_global_assignment -name SEARCH_PATH rtl
+set_global_assignment -name VERILOG_FILE vendor/picorv32.v
+set_global_assignment -name VERILOG_FILE rtl/uart.v
+set_global_assignment -name VERILOG_FILE rtl/huskylens.v
+set_global_assignment -name VERILOG_FILE rtl/diagnostic_uart.v
+set_global_assignment -name VERILOG_FILE rtl/cpu_lane.v
+set_global_assignment -name VERILOG_FILE rtl/servo_pwm.v
+set_global_assignment -name VERILOG_FILE rtl/tracker_system.v
+set_global_assignment -name VERILOG_FILE rtl/de2_top.v
+set_global_assignment -name SDC_FILE simple_tracker.sdc
+set_global_assignment -name REMOVE_DUPLICATE_REGISTERS OFF
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS INPUT TRI-STATED"
+
+set_location_assignment PIN_N2 -to CLOCK_50
+set_location_assignment PIN_G26 -to KEY[0]
+set_location_assignment PIN_N25 -to SW[0]
+set_location_assignment PIN_N26 -to SW[1]
+set_location_assignment PIN_P25 -to SW[2]
+set_location_assignment PIN_D25 -to HUSKY_RX
+set_location_assignment PIN_J22 -to HUSKY_TX
+set_location_assignment PIN_E26 -to PAN_PWM
+set_location_assignment PIN_E25 -to TILT_PWM
+set_location_assignment PIN_F24 -to DIAG_TX
+set_location_assignment PIN_AE23 -to LEDR[0]
+set_location_assignment PIN_AF23 -to LEDR[1]
+set_location_assignment PIN_AB21 -to LEDR[2]
+set_location_assignment PIN_AC22 -to LEDR[3]
+set_location_assignment PIN_AD22 -to LEDR[4]
+set_location_assignment PIN_AD23 -to LEDR[5]
+set_location_assignment PIN_AD21 -to LEDR[6]
+set_location_assignment PIN_AC21 -to LEDR[7]
+set_location_assignment PIN_AA14 -to LEDR[8]
+
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to CLOCK_50
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to KEY[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[2]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HUSKY_RX
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HUSKY_TX
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to PAN_PWM
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to TILT_PWM
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to DIAG_TX
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[2]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[3]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[4]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[5]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[6]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[7]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[8]

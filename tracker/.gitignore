@@ -1,0 +1,10 @@
+.tools/
+build/
+db/
+incremental_db/
+output_files/
+*.log
+*.qws
+*.bak
+firmware/*.elf
+firmware/*.bin

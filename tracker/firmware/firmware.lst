@@ -1,0 +1,41 @@
+0000: 10000437  lui s0, 0x10000
+0004: 00000493  addi s1, zero, 0
+0008: 00042283  lw t0, 0(s0)
+000c: fe928ee3  beq t0, s1, poll
+0010: 00442303  lw t1, 4(s0)
+0014: 01042503  lw a0, 16(s0)
+0018: 01442583  lw a1, 20(s0)
+001c: 00337313  andi t1, t1, 3
+0020: 00100393  addi t2, zero, 1
+0024: 02731e63  bne t1, t2, clamp_pan_min
+0028: 00842303  lw t1, 8(s0)
+002c: 0aa00393  addi t2, zero, 170
+0030: 0063d463  bge t2, t1, pan_left
+0034: 00a50513  addi a0, a0, 10
+0038: 09600393  addi t2, zero, 150
+003c: 00735463  bge t1, t2, tilt_down
+0040: ff650513  addi a0, a0, -10
+0044: 00c42303  lw t1, 12(s0)
+0048: 08200393  addi t2, zero, 130
+004c: 0063d463  bge t2, t1, tilt_up
+0050: 00a58593  addi a1, a1, 10
+0054: 06e00393  addi t2, zero, 110
+0058: 00735463  bge t1, t2, clamp_pan_min
+005c: ff658593  addi a1, a1, -10
+0060: 51400313  addi t1, zero, 1300
+0064: 00655463  bge a0, t1, clamp_pan_max
+0068: 00030513  addi a0, t1, 0
+006c: 6a400313  addi t1, zero, 1700
+0070: 00a35463  bge t1, a0, clamp_tilt_min
+0074: 00030513  addi a0, t1, 0
+0078: 51400313  addi t1, zero, 1300
+007c: 0065d463  bge a1, t1, clamp_tilt_max
+0080: 00030593  addi a1, t1, 0
+0084: 6a400313  addi t1, zero, 1700
+0088: 00b35463  bge t1, a1, publish
+008c: 00030593  addi a1, t1, 0
+0090: 00a42c23  sw a0, 24(s0)
+0094: 00b42e23  sw a1, 28(s0)
+0098: 02542023  sw t0, 32(s0)
+009c: 00028493  addi s1, t0, 0
+00a0: f69ff06f  jal zero, poll
