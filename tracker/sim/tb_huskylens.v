@@ -136,8 +136,9 @@ module tb_huskylens;
                         end
                         7: begin
                             send_info(2,frame_copy,10,0);
+                            // Two target boxes: the larger (closer) second one must win.
+                            send_block(x_copy+1,y_copy,30,30,1,8'h11,10,0);
                             send_block(x_copy,y_copy,40,40,1,8'h11,10,0);
-                            send_block(x_copy+1,y_copy,40,40,1,8'h11,10,0);
                         end
                         8: send_info(1,frame_copy,8,0);
                         9: begin send_info(1,frame_copy,10,0);send_block(x_copy,y_copy,40,40,1,8'h11,8,0);end
@@ -221,11 +222,12 @@ module tb_huskylens;
         // Malformed transactions invalidate the sample, followed by a complete
         // KNOCK/algorithm handshake and a fresh valid observation.
         for(mode_no=2;mode_no<=29;mode_no=mode_no+1) begin
-            if(mode_no!=5 && mode_no!=6 && mode_no!=12 && mode_no!=17) begin
+            if(mode_no!=5 && mode_no!=6 && mode_no!=7 && mode_no!=12 && mode_no!=17) begin
                 test_mode(mode_no,200+mode_no,0,1);
                 test_mode(0,300+mode_no,1,0);
             end
         end
+        test_mode(7,399,1,0); // duplicate target ID: largest box selected
         test_mode(17,400,1,0);
         camera_x=0;camera_y=0;test_mode(0,401,1,0);
         camera_x=319;camera_y=239;test_mode(0,402,1,0);

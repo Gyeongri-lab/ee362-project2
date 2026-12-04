@@ -107,6 +107,10 @@ module huskylens #(
     wire [15:0] block_width={payload[5],payload[4]};
     wire [15:0] block_height={payload[7],payload[6]};
     wire [15:0] block_id={payload[9],payload[8]};
+    // Several target-ID boxes (Object Recognition can report more than one):
+    // keep the largest (width+height), i.e. the closest; ties keep the first.
+    wire take_block=block_id==TARGET_ID && (!found_target ||
+        {1'b0,block_width}+block_height > {1'b0,candidate_w}+candidate_h);
     reg info_seen,found_target,found_other,have_last_frame,duplicate_frame;
     reg [15:0] blocks_left,response_frame,last_frame,learned_ids,candidate_x,candidate_y,candidate_w,candidate_h;
 
@@ -179,21 +183,22 @@ module huskylens #(
                         if(packet_cmd!=8'h2a || packet_length!=10 || block_x>=IMAGE_WIDTH ||
                            block_y>=IMAGE_HEIGHT || block_width==0 || block_height==0 ||
                            block_width>IMAGE_WIDTH || block_height>IMAGE_HEIGHT ||
-                           (block_id==TARGET_ID && (found_target || learned_ids==0)))
+                           (block_id==TARGET_ID && learned_ids==0))
                             fail_response;
                         else begin
                             if(block_id==OTHER_ID) found_other<=1;
-                            if(block_id==TARGET_ID) begin
-                                found_target<=1; candidate_x<=block_x; candidate_y<=block_y;
+                            if(block_id==TARGET_ID) found_target<=1;
+                            if(take_block) begin
+                                candidate_x<=block_x; candidate_y<=block_y;
                                 candidate_w<=block_width; candidate_h<=block_height;
                             end
                             if(blocks_left==1)
                                 finish_response(found_target || block_id==TARGET_ID,
                                     found_other || block_id==OTHER_ID,
-                                    block_id==TARGET_ID ? block_x : candidate_x,
-                                    block_id==TARGET_ID ? block_y : candidate_y,
-                                    block_id==TARGET_ID ? block_width : candidate_w,
-                                    block_id==TARGET_ID ? block_height : candidate_h,
+                                    take_block ? block_x : candidate_x,
+                                    take_block ? block_y : candidate_y,
+                                    take_block ? block_width : candidate_w,
+                                    take_block ? block_height : candidate_h,
                                     response_frame,duplicate_frame);
                             else blocks_left<=blocks_left-1;
                         end
