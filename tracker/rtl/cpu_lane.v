@@ -3,9 +3,9 @@
 module cpu_lane(
     input clk, input resetn,
     input [31:0] sequence, input [31:0] flags,
-    input [15:0] x, input [15:0] y,
+    input [15:0] x, input [15:0] y, input [15:0] w, input [15:0] h,
     input [15:0] previous_pan, input [15:0] previous_tilt,
-    output reg [31:0] result, output reg [31:0] result_sequence,
+    output reg [47:0] result, output reg [31:0] result_sequence,
     output trap
 );
     wire mem_valid;
@@ -18,7 +18,7 @@ module cpu_lane(
     wire accept=resetn && mem_valid && !mem_ready;
     wire ram_select=mem_addr[31:13]==0;
     wire io_select=mem_addr[31:8]==24'h100000;
-    reg [15:0] pending_pan, pending_tilt;
+    reg [15:0] pending_pan, pending_tilt, pending_alert;
 
 `ifdef SIMULATION
     reg [31:0] memory [0:2047];
@@ -50,7 +50,7 @@ module cpu_lane(
     always @(posedge clk) begin
         if (!resetn) begin
             mem_ready<=0; io_rdata<=0; read_is_ram<=0;
-            pending_pan<=0; pending_tilt<=0; result<=0; result_sequence<=0;
+            pending_pan<=0; pending_tilt<=0; pending_alert<=0; result<=0; result_sequence<=0;
         end else begin
             mem_ready<=0;
             if (accept) begin
@@ -64,13 +64,16 @@ module cpu_lane(
                         8'h0c: io_rdata<={16'b0,y};
                         8'h10: io_rdata<={16'b0,previous_pan};
                         8'h14: io_rdata<={16'b0,previous_tilt};
+                        8'h28: io_rdata<={16'b0,w};
+                        8'h2c: io_rdata<={16'b0,h};
                         default: io_rdata<=0;
                     endcase
                     if (mem_wstrb==4'b1111) case (mem_addr[7:0])
                         8'h18: pending_pan<=mem_wdata[15:0];
                         8'h1c: pending_tilt<=mem_wdata[15:0];
+                        8'h24: pending_alert<=mem_wdata[15:0];
                         8'h20: if (mem_wdata==sequence && sequence!=0) begin
-                            result<={pending_tilt,pending_pan}; result_sequence<=mem_wdata;
+                            result<={pending_alert,pending_tilt,pending_pan}; result_sequence<=mem_wdata;
                         end
                     endcase
                 end

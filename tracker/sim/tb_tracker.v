@@ -9,13 +9,14 @@ module tb_tracker;
     reg resetn=0,cam_tx=1,mode_tmr=1,inject_fault=0,pwm_enable=1;
     wire fpga_tx,pan_pwm,tilt_pwm,target_valid,comm_error,link_ready,mismatch,vote_error;
     wire [15:0] pan_us,tilt_us;
+    wire [1:0] alert_level;
     wire [2:0] cpu_traps,done_mask;
     wire round_finished,round_ok;
     wire [31:0] sequence;
     tracker_system #(.CLOCK_HZ(1000000),.BAUD(100000),.BOOT_MS(1),.POLL_MS(2),
                      .REPLY_TIMEOUT_MS(12),.CPU_TIMEOUT_MS(5)) dut(
         .clk(clk),.resetn(resetn),.uart_rx_pin(cam_tx),.uart_tx_pin(fpga_tx),
-        .mode_tmr(mode_tmr),.inject_fault(inject_fault),.pwm_enable(pwm_enable),
+        .mode_tmr(mode_tmr),.inject_fault(inject_fault),.pwm_enable(pwm_enable),.judge_off(1'b0),.alert_level(alert_level),
         .pan_pwm(pan_pwm),.tilt_pwm(tilt_pwm),.pan_us(pan_us),.tilt_us(tilt_us),
         .target_valid(target_valid),.comm_error(comm_error),.link_ready(link_ready),
         .mismatch(mismatch),.vote_error(vote_error),.cpu_traps(cpu_traps),.done_mask(done_mask),
@@ -179,7 +180,8 @@ module tb_tracker;
                 $fatal(1,"Diagnostic snapshot did not preserve the received camera coordinates/frame");
             if(snapshot[48+:8]!=={dut.round_pwm,expected_ok,!expected_ok,mismatch,
                                   dut.round_fault,dut.round_tmr,expected_comm,expected_target} ||
-               snapshot[59+:3]!==cpu_traps || snapshot[480+:32]!==0)
+               snapshot[59+:3]!==cpu_traps || snapshot[480+:8]!=={6'b0,alert_level} ||
+               snapshot[488+:8]!=={4'b0,dut.input_flags[3:0]} || snapshot[496+:16]!==0)
                 $fatal(1,"Diagnostic flags/traps/reserved fields incorrect");
             if(snapshot[160+:32] !== (snapshot[128+:32] ^ (dut.round_fault ? 32'h40 : 32'h0)))
                 $fatal(1,"Diagnostic raw/injected CPU0 outputs disagree");

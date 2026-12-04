@@ -3,7 +3,8 @@
 에이전트 팀이 공통으로 읽는 프로젝트 정보다. TODO 항목은 직접 채워 주세요.
 
 ## 프로젝트
-- 주제: 저가 광학 드론 경보 노드 (2026-11-30 팀 결정). 개요서: docs/topic/overview-v3.md. 고정 HuskyLens의 탐지 결과를 RISC-V가 여러 프레임에 걸쳐 판단해 경보하고, 판단을 켜고 끈 오경보·놓침·지연·LE를 비교한다. 차별점은 "저가 고정 기능 인식기 + FPGA 소프트코어 조건과 켜고 끈 비교 측정"으로 한정한다 (기법 자체는 선행 연구 있음).
+- 주제: 추적형 광학 드론 경보 노드 (2026-12-04 병합). 팀원의 HuskyLens v1 팬틸트 + PicoRV32 3중(TMR) 추적기(tracker/)에 여러 프레임 경보 판단을 더했다. 명세: docs/spec.md. 주 실험은 카메라 고정(SW2=0)에서 판단 켬/끔(SW3)의 오경보·놓침·지연 비교, 추적과 TMR 고장 주입은 시연. 이전 개요서: docs/topic/overview-v3.md. 차별점은 "저가 고정 기능 인식기 + FPGA 소프트코어 조건과 켜고 끈 비교 측정"으로 한정한다.
+- tracker/ 검사: tracker/에서 `python scripts/run_sim.py --iverilog C:\iverilogin\iverilog.exe` (실제 Python은 AppData\Local\Programs\Python\Python312). tools/check.sh와 .v 편집 훅은 루트 rtl/·tb/용이라 tracker/의 `include "config.vh"`를 못 찾고 실패한다
 - 주제 영역: 방산이면 좋지만 필수는 아니다.
 - 팀: 2명. 발표는 2026-12-10이다. 기간이 짧으므로 실제로 돌아가는 최소 동작을 기준으로 구현성을 가장 엄격하게 본다.
 - 사양서: docs/spec/project2-spec.md (EE362 Project 2 R2.1). 필수 조건과 평가 기준은 항상 이 파일을 따른다.

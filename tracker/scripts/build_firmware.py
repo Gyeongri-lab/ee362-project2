@@ -30,6 +30,8 @@ def generate_config():
     assert 0 < cfg["STEP_US"] <= cfg["SERVO_MAX_US"] - cfg["SERVO_MIN_US"]
     assert cfg["PAN_DIRECTION"] in (-1, 1) and cfg["TILT_DIRECTION"] in (-1, 1)
     assert all(cfg[k] > 0 for k in ("BOOT_MS", "POLL_MS", "REPLY_TIMEOUT_MS", "CPU_TIMEOUT_MS"))
+    assert cfg["CONFIRM_FRAMES"] >= 1 and cfg["MISS_LIMIT"] >= 1 and 0 <= cfg["WORLD_SHIFT"] <= 8
+    assert 0 < cfg["APPROACH_DELTA"] < 2048 and 0 < cfg["MOVE_DELTA"] < 2048
     assert 0 < cfg["DEAD_BAND"] < min(cfg["IMAGE_WIDTH"], cfg["IMAGE_HEIGHT"]) // 2
     (ROOT / "firmware/config.h").write_text(
         "/* Generated from config.json by scripts/build_firmware.py. */\n" +

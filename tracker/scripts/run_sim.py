@@ -47,7 +47,7 @@ def main():
         env["PATH"] = str(Path(compiler).parent) + os.pathsep + env.get("PATH", "")
         # Keep portable source arguments for Icarus' Windows command builder.
         sources = ["vendor/picorv32.v"] + [p.relative_to(work).as_posix() for p in sorted((work/"rtl").glob("*.v"))]
-        for top in ("tb_pwm", "tb_uart", "tb_huskylens", "tb_diagnostic", "tb_tracker"):
+        for top in ("tb_pwm", "tb_uart", "tb_huskylens", "tb_diagnostic", "tb_alert", "tb_tracker"):
             print(f"Running {top}", flush=True)
             command = prefix + ["-g2005", "-DSIMULATION", "-I", "rtl", "-s", top,
                                 "-o", f"build/{top}.vvp", f"sim/{top}.v"] + sources

@@ -25,7 +25,10 @@ def assemble(source, config):
                      PAN_STEP=config["PAN_DIRECTION"]*config["STEP_US"],
                      PAN_STEP_NEG=-config["PAN_DIRECTION"]*config["STEP_US"],
                      TILT_STEP=config["TILT_DIRECTION"]*config["STEP_US"],
-                     TILT_STEP_NEG=-config["TILT_DIRECTION"]*config["STEP_US"])
+                     TILT_STEP_NEG=-config["TILT_DIRECTION"]*config["STEP_US"],
+                     X_CENTER=config["IMAGE_WIDTH"]//2, Y_CENTER=config["IMAGE_HEIGHT"]//2,
+                     PAN_COMBINE="add" if config["PAN_DIRECTION"] > 0 else "sub",
+                     TILT_COMBINE="add" if config["TILT_DIRECTION"] > 0 else "sub")
     source = re.sub(r"@([A-Z_]+)@", lambda m: str(constants[m[1]]), source)
     labels, instructions = {}, []
     for line in source.splitlines():

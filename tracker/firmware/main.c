@@ -15,9 +15,13 @@ static int clamp(int value)
     return value;
 }
 
+static int iabs(int v) { return v < 0 ? -v : v; }
+
 int main(void)
 {
     u32 last_sequence = 0;
+    int seen = 0, miss = 0, idx = 0, filled = 0, level = 0, last_alert = 0;
+    int ring[8][3]; /* {world x, world y, size}; asm keeps it at 0x1000 */
     for (;;) {
         u32 sequence = REG(0x00);
         if (sequence == last_sequence) continue;
@@ -28,6 +32,33 @@ int main(void)
         int y = (int)REG(0x0c);
         int pan = (int)REG(0x10);
         int tilt = (int)REG(0x14);
+        int alert = last_alert;
+
+        /* Multi-frame alert judgment. Communication error holds the output. */
+        if (!(flags & 2u)) {
+            if (!(flags & 1u)) {
+                if (++miss >= MISS_LIMIT) { miss = MISS_LIMIT; seen = filled = level = 0; }
+            } else {
+                int wx = x - IMAGE_WIDTH / 2, wy = y - IMAGE_HEIGHT / 2;
+                int size = (int)REG(0x28) + (int)REG(0x2c);
+                miss = 0;
+                if (seen < CONFIRM_FRAMES) seen++;
+                if (flags & 8u) { /* servos move: add camera direction */
+                    wx += PAN_DIRECTION * ((pan - SERVO_CENTER_US) << WORLD_SHIFT);
+                    wy += TILT_DIRECTION * ((tilt - SERVO_CENTER_US) << WORLD_SHIFT);
+                }
+                if (filled == 8 && seen >= CONFIRM_FRAMES &&
+                    (size - ring[idx][2] >= APPROACH_DELTA ||
+                     iabs(wx - ring[idx][0]) + iabs(wy - ring[idx][1]) >= MOVE_DELTA))
+                    level = 2;
+                ring[idx][0] = wx; ring[idx][1] = wy; ring[idx][2] = size;
+                idx = (idx + 1) & 7;
+                if (filled < 8) filled++;
+                if (seen >= CONFIRM_FRAMES && level == 0) level = 1;
+            }
+            alert = level;
+            if (flags & 4u) alert = (flags & 1u) ? 2 : 0; /* judge off baseline */
+        }
 
         /* No target or communication error: keep the last accepted command. */
         if ((flags & 3u) == 1u) {
@@ -43,6 +74,8 @@ int main(void)
 
         REG(0x18) = (u32)clamp(pan);
         REG(0x1c) = (u32)clamp(tilt);
+        REG(0x24) = (u32)alert;
+        last_alert = alert;
         REG(0x20) = sequence; /* Publish both outputs together, tagged by round. */
         last_sequence = sequence;
     }

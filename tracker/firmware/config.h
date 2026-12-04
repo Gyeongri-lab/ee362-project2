@@ -17,3 +17,8 @@
 #define SERVO_CENTER_US (1500)
 #define SERVO_MAX_US (1700)
 #define SERVO_PERIOD_US (20000)
+#define CONFIRM_FRAMES (3)
+#define MISS_LIMIT (5)
+#define APPROACH_DELTA (20)
+#define MOVE_DELTA (40)
+#define WORLD_SHIFT (0)

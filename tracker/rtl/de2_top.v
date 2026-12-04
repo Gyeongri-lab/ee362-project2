@@ -1,17 +1,17 @@
 // Original DE2 / EP2C35F672C6 only. GPIO names are logical signals, not header pin numbers.
 `include "config.vh"
 module de2_top(
-    input CLOCK_50, input [0:0] KEY, input [2:0] SW,
+    input CLOCK_50, input [0:0] KEY, input [3:0] SW,
     input HUSKY_RX, output HUSKY_TX, output PAN_PWM, output TILT_PWM,
     output DIAG_TX,
-    output [8:0] LEDR
+    output [8:0] LEDR, output [1:0] LEDG
 );
     reg [1:0] reset_pipe=0;
     always @(posedge CLOCK_50 or negedge KEY[0]) begin
         if (!KEY[0]) reset_pipe<=0; else reset_pipe<={reset_pipe[0],1'b1};
     end
     wire resetn=reset_pipe[1];
-    reg [2:0] sw_meta,sw_sync;
+    reg [3:0] sw_meta,sw_sync;
     always @(posedge CLOCK_50) begin
         if (!resetn) begin sw_meta<=0; sw_sync<=0; end
         else begin sw_meta<=SW; sw_sync<=sw_meta; end
@@ -20,12 +20,13 @@ module de2_top(
     wire [2:0] cpu_traps,done_mask;
     wire [31:0] sequence;
     wire [15:0] pan_us,tilt_us;
+    wire [1:0] alert_level;
     wire round_finished,round_ok;
     wire [511:0] diagnostic_data;
     wire diagnostic_busy,diagnostic_overflow;
     tracker_system u_system(
         .clk(CLOCK_50),.resetn(resetn),.uart_rx_pin(HUSKY_RX),.uart_tx_pin(HUSKY_TX),
-        .mode_tmr(sw_sync[0]),.inject_fault(sw_sync[1]),.pwm_enable(sw_sync[2]),
+        .mode_tmr(sw_sync[0]),.inject_fault(sw_sync[1]),.pwm_enable(sw_sync[2]),.judge_off(sw_sync[3]),.alert_level(alert_level),
         .pan_pwm(PAN_PWM),.tilt_pwm(TILT_PWM),.pan_us(pan_us),.tilt_us(tilt_us),
         .target_valid(target_valid),.comm_error(comm_error),.link_ready(link_ready),
         .mismatch(mismatch),.vote_error(vote_error),.cpu_traps(cpu_traps),.done_mask(done_mask),
@@ -42,5 +43,7 @@ module de2_top(
     always @(posedge CLOCK_50) begin
         if (!resetn) heartbeat<=0; else if (round_finished) heartbeat<=!heartbeat;
     end
+    // LEDG: alert level >= 1, alert level 2 (threat).
+    assign LEDG={alert_level[1],|alert_level};
     assign LEDR={diagnostic_overflow,heartbeat,sw_sync[2],sw_sync[0],|cpu_traps,vote_error,mismatch,comm_error,target_valid};
 endmodule
