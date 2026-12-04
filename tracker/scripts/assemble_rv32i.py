@@ -26,6 +26,7 @@ def assemble(source, config):
                      PAN_STEP_NEG=-config["PAN_DIRECTION"]*config["STEP_US"],
                      TILT_STEP=config["TILT_DIRECTION"]*config["STEP_US"],
                      TILT_STEP_NEG=-config["TILT_DIRECTION"]*config["STEP_US"],
+                     FLUTTER_RELEASE=config["FLUTTER_LIMIT"]//2,
                      X_CENTER=config["IMAGE_WIDTH"]//2, Y_CENTER=config["IMAGE_HEIGHT"]//2,
                      PAN_COMBINE="add" if config["PAN_DIRECTION"] > 0 else "sub",
                      TILT_COMBINE="add" if config["TILT_DIRECTION"] > 0 else "sub")

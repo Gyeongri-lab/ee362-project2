@@ -136,6 +136,26 @@ module tb_alert;
         end
         if(!hit) $fatal(1,"FAIL scene 14 never reached FLUTTER_LIMIT; adjust the test pattern");
         lose(3);
+        // 15. Bird level is released once the flapping stops (score < LIMIT/2),
+        //     after which a real approach still raises the threat.
+        score=0; n=0; hit=0;
+        for(k=1;k<=C+8;k=k+1) begin model(80); round(P,CX,CENTER,40,k<C ? 0 : 1); end
+        for(k=1;k<=12;k=k+1) begin
+            model(80+((k & 1) ? 8 : 0));
+            if(score>=`CFG_FLUTTER_LIMIT) hit=1;
+            round(P,CX,CENTER,40+((k & 1) ? 8 : 0),hit ? 3 : 1);
+        end
+        if(!hit) $fatal(1,"FAIL scene 15 never reached FLUTTER_LIMIT");
+        for(k=1;k<=40;k=k+1) begin
+            model(80);
+            if(hit && score<`CFG_FLUTTER_LIMIT/2) hit=0;
+            round(P,CX,CENTER,40,hit ? 3 : 1);
+        end
+        if(hit) $fatal(1,"FAIL scene 15 bird level never released");
+        for(k=1;k<=8;k=k+1) begin
+            model(80+k*G); round(P,CX,CENTER,40+k*G,k*G>=`CFG_APPROACH_DELTA ? 2 : 1);
+        end
+        lose(2);
 
         $display("PASS alert: %0d checked rounds on an actual RV32I core",checked);
         $finish;

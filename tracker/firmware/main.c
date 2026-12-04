@@ -65,8 +65,11 @@ int main(void)
                 ring[idx][0] = wx; ring[idx][1] = wy; ring[idx][2] = size;
                 idx = (idx + 1) & 7;
                 if (filled < 8) filled++;
-                if (seen >= CONFIRM_FRAMES && filled == 8 && flutter >= FLUTTER_LIMIT) level = 3;
-                else if (seen >= CONFIRM_FRAMES && level == 0) level = 1;
+                if (seen >= CONFIRM_FRAMES) { /* bird with hysteresis */
+                    if (level == 3) { if (flutter < FLUTTER_LIMIT / 2) level = 1; }
+                    else if (filled == 8 && flutter >= FLUTTER_LIMIT) level = 3;
+                    else if (level == 0) level = 1;
+                }
             }
             alert = level;
             if (flags & 4u) alert = (flags & 17u) ? 2 : 0; /* judge off baseline */

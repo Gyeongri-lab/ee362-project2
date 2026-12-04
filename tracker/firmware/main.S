@@ -146,9 +146,18 @@ count:
     li t2, 8
     bge s5, t2, confirm
     addi s5, s5, 1
+# Bird (3) has hysteresis: enter at FLUTTER_LIMIT, leave below half of it,
+# so a noisy still drone is not stuck as a bird and can still become a threat.
 confirm:
     li t2, @CONFIRM_FRAMES@
     blt s2, t2, select
+    li t2, 3
+    bne s6, t2, flutter_enter
+    li t2, @FLUTTER_RELEASE@
+    bge s9, t2, select
+    li s6, 1
+    j select
+flutter_enter:
     li t2, 8
     blt s5, t2, level1
     li t2, @FLUTTER_LIMIT@
