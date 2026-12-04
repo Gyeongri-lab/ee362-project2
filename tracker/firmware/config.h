@@ -22,3 +22,6 @@
 #define APPROACH_DELTA (20)
 #define MOVE_DELTA (40)
 #define WORLD_SHIFT (0)
+#define FLUTTER_LIMIT (64)
+#define BIRD_ID (2)
+#define HUSKY_ALGORITHM (1)

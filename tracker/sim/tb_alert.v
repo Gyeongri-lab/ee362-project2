@@ -3,7 +3,7 @@
 // One actual PicoRV32 lane running firmware/firmware.hex. Rounds are fed
 // directly through the frozen-input MMIO and the alert level is checked.
 module tb_alert;
-    localparam P=1, E=2, J=4, S=8; // target_valid, comm_error, judge_off, pwm_enable
+    localparam P=1, E=2, J=4, S=8, B=16; // target, comm_error, judge_off, pwm, bird ID seen
     localparam C=`CFG_CONFIRM_FRAMES, M=`CFG_MISS_LIMIT;
     localparam CX=`CFG_IMAGE_WIDTH/2, CY=`CFG_IMAGE_HEIGHT/2, CENTER=`CFG_SERVO_CENTER_US;
     localparam G=`CFG_APPROACH_DELTA/8+1, D=`CFG_MOVE_DELTA/8+1;
@@ -22,10 +22,11 @@ module tb_alert;
                  .previous_pan(pan),.previous_tilt(tilt),.result(result),
                  .result_sequence(result_sequence),.trap(trap));
 
-    integer checked=0, k, t;
+    reg score_hit=0;
+    integer checked=0, k, t, score, change, prev_change, size, prev_size;
 
     task round;
-        input [3:0] f;
+        input [4:0] f;
         input integer nx, npan, nw;
         input integer expect;
         begin
@@ -85,6 +86,26 @@ module tb_alert;
         round(P|J,CX,CENTER,40,2);
         round(E|J,0,CENTER,40,2);
         round(J,0,CENTER,40,0);
+        lose(0);
+        // 11. Camera classifies the object as the bird ID: level 3 at once,
+        //     baseline still alerts; a drone afterwards starts confirmation again.
+        round(B,0,CENTER,40,3);
+        round(B|J,0,CENTER,40,2);
+        round(B,0,CENTER,40,3);
+        for(k=1;k<=C;k=k+1) round(P,CX,CENTER,40,k<C ? 0 : 1);
+        lose(1);
+        // 12. Flapping: box size alternates, so the drone-class object is judged a bird.
+        score=0; prev_change=0; prev_size=0;
+        for(k=1;k<=12;k=k+1) begin
+            size=80+((k & 1) ? 8 : 0);
+            change=size-prev_size;
+            if(k>=3) score=score+(change>prev_change ? change-prev_change : prev_change-change)-(score>>>3);
+            prev_change=change; prev_size=size;
+            round(P,CX,CENTER,size-40,k<C ? 0 : ((k>=8 && score>=`CFG_FLUTTER_LIMIT) || (k>8 && score_hit) ? 3 : 1));
+            if(k>=8 && score>=`CFG_FLUTTER_LIMIT) score_hit=1;
+        end
+        if(!score_hit) $fatal(1,"FAIL flutter test never reached FLUTTER_LIMIT; adjust the test pattern");
+        lose(3);
 
         $display("PASS alert: %0d checked rounds on an actual RV32I core",checked);
         $finish;

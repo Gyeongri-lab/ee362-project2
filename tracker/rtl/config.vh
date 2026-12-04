@@ -22,3 +22,6 @@
 `define CFG_APPROACH_DELTA (20)
 `define CFG_MOVE_DELTA (40)
 `define CFG_WORLD_SHIFT (0)
+`define CFG_FLUTTER_LIMIT (64)
+`define CFG_BIRD_ID (2)
+`define CFG_HUSKY_ALGORITHM (1)

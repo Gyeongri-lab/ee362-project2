@@ -6,6 +6,8 @@
 # Alert state: s2 seen frames (saturates at CONFIRM), s3 consecutive misses,
 # s4 ring byte offset, s5 ring entries filled (max 8), s6 judged level,
 # s7 ring base (8 x {wx, wy, size} at 0x1000), s8 last published alert, a2 alert out
+# s9 flutter score, s10 previous size, s11 previous size change
+# Levels: 0 none, 1 confirmed drone, 2 drone threat, 3 judged bird
 _start:
     lui s0, 0x10000
     li s1, 0
@@ -16,6 +18,9 @@ _start:
     li s6, 0
     li s7, 0x1000
     li s8, 0
+    li s9, 0
+    li s10, 0
+    li s11, 0
 poll:
     lw t0, 0(s0)
     beq t0, s1, poll
@@ -29,6 +34,8 @@ poll:
     bne t1, zero, track
     andi t1, t3, 1
     bne t1, zero, present
+    andi t1, t3, 16
+    bne t1, zero, other
 
 # Lost target: hold the level until MISS_LIMIT consecutive misses, then reset.
     addi s3, s3, 1
@@ -38,7 +45,21 @@ poll:
     li s2, 0
     li s5, 0
     li s6, 0
+    li s9, 0
     j select
+
+# Camera classified the object as the bird ID: no drone track, show level 3 now.
+other:
+    li s3, 0
+    li s2, 0
+    li s5, 0
+    li s6, 0
+    li s9, 0
+    li a2, 3
+    andi t2, t3, 4
+    beq t2, zero, track
+    li a2, 2
+    j track
 
 present:
     li s3, 0
@@ -69,6 +90,23 @@ size:
     lw t4, 44(s0)
     add t6, t6, t4
 
+# Flutter: flapping wings change the box size back and forth, a drone's size
+# changes smoothly. Score = moving sum of |change - previous change|
+# (score += x - score/8, so a steady x gives 8x). Steady approach scores ~0.
+    sub a7, t6, s10
+    li t2, 2
+    blt s5, t2, flutter_done
+    sub t4, a7, s11
+    bge t4, zero, flutter_add
+    sub t4, zero, t4
+flutter_add:
+    srai t2, s9, 3
+    sub s9, s9, t2
+    add s9, s9, t4
+flutter_done:
+    mv s11, a7
+    mv s10, t6
+
 # Compare with the entry 8 detections ago (the slot about to be overwritten).
     add a3, s7, s4
     li t2, 8
@@ -93,6 +131,8 @@ move_sum:
 threat:
     li t2, @CONFIRM_FRAMES@
     blt s2, t2, store
+    li t2, 3
+    beq s6, t2, store
     li s6, 2
 store:
     sw t1, 0(a3)
@@ -109,6 +149,13 @@ count:
 confirm:
     li t2, @CONFIRM_FRAMES@
     blt s2, t2, select
+    li t2, 8
+    blt s5, t2, level1
+    li t2, @FLUTTER_LIMIT@
+    blt s9, t2, level1
+    li s6, 3
+    j select
+level1:
     bne s6, zero, select
     li s6, 1
 
@@ -118,7 +165,7 @@ select:
     andi t2, t3, 4
     beq t2, zero, track
     li a2, 0
-    andi t2, t3, 1
+    andi t2, t3, 17
     beq t2, zero, track
     li a2, 2
 

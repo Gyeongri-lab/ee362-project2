@@ -32,7 +32,7 @@ COLUMNS = [
     "final_pan_us", "final_tilt_us", "processing_cycles", "processing_us",
     "result_sequence0", "result_sequence1", "result_sequence2",
     "core0_result_valid", "core1_result_valid", "core2_result_valid",
-    "round_start_tick", "round_end_tick", "tick_elapsed_cycles", "alert_level", "judge_off",
+    "round_start_tick", "round_end_tick", "tick_elapsed_cycles", "alert_level", "judge_off", "other_seen",
     "reserved_hex",
 ]
 
@@ -123,6 +123,7 @@ def decode_payload(payload, previous_sequence=None, clock_hz=50_000_000):
         "round_start_tick": u32(52), "round_end_tick": u32(56),
         "tick_elapsed_cycles": (u32(56) - u32(52)) & 0xffffffff,
         "alert_level": payload[60], "judge_off": (payload[61] >> 2) & 1,
+        "other_seen": (payload[61] >> 4) & 1,
         "reserved_hex": payload[62:64].hex(),
     }
     row.update({name: (flags >> bit) & 1 for bit, name in enumerate(FLAG_NAMES)})

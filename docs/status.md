@@ -11,6 +11,9 @@
   - SW[3]=AE14, LEDG[0]=AE22, LEDG[1]=AF22, 3.3-V LVTTL로 배치됨을 fit 보고서에서 확인
   - LEDG 출력 제약을 simple_tracker.sdc에 추가 (빠지면 check_build가 실패)
   - SOF: tracker/output_files/simple_tracker.sof (git 제외, 빌드로 다시 생성)
+- 드론/새 구분 추가 (2026-12-04): 카메라가 BIRD_ID로 분류하면 레벨 3, 드론 ID라도 상자 크기가 날갯짓처럼 들쭉날쭉하면 레벨 3, LEDG2(PIN_W19) 표시. 카메라 모드는 HUSKY_ALGORITHM(기본 1=객체 추적, 2=객체 인식)
+  - 시뮬레이션 6개 통과, tb_alert 138라운드. Quartus: 7,644 LE (23%), 최소 slack 0.215 ns, Error·Critical Warning 없음, LEDG[2]=W19 배치 확인
+  - 객체 인식 모드에서 드론이 어떤 종류로 잡히는지, FLUTTER_LIMIT(64) 적정값은 미확인
 - 안 한 것: 보드 다운로드, 카메라·서보 실물 동작, 카메라가 움직일 때 인식 유지 실측, WORLD_SHIFT(서보 µs당 픽셀) 보정
 
 ## T0 (2026-11-30)

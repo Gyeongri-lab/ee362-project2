@@ -1,4 +1,5 @@
 `timescale 1ns/1ps
+`include "config.vh"
 // Bit-level SEN0305 camera -> v1 parser -> three actual PicoRV32 cores
 // executing firmware/firmware.hex -> same-round voter -> two PWM channels.
 // No CPU and no control calculation are mocked.
@@ -121,8 +122,8 @@ module tb_tracker;
                     knocks=knocks+1;send_packet(8'h2e,0,0);
                 end
                 8'h2d: begin
-                    if(length!=2 || rx_payload[0]!=1 || rx_payload[1]!=0)
-                        $fatal(1,"Object Tracking must be v1 algorithm 1");
+                    if(length!=2 || rx_payload[0]!=`CFG_HUSKY_ALGORITHM || rx_payload[1]!=0)
+                        $fatal(1,"Algorithm request must match HUSKY_ALGORITHM");
                     send_packet(8'h2e,0,0);
                 end
                 8'h21: begin
@@ -181,7 +182,7 @@ module tb_tracker;
             if(snapshot[48+:8]!=={dut.round_pwm,expected_ok,!expected_ok,mismatch,
                                   dut.round_fault,dut.round_tmr,expected_comm,expected_target} ||
                snapshot[59+:3]!==cpu_traps || snapshot[480+:8]!=={6'b0,alert_level} ||
-               snapshot[488+:8]!=={4'b0,dut.input_flags[3:0]} || snapshot[496+:16]!==0)
+               snapshot[488+:8]!=={3'b0,dut.input_flags[4:0]} || snapshot[496+:16]!==0)
                 $fatal(1,"Diagnostic flags/traps/reserved fields incorrect");
             if(snapshot[160+:32] !== (snapshot[128+:32] ^ (dut.round_fault ? 32'h40 : 32'h0)))
                 $fatal(1,"Diagnostic raw/injected CPU0 outputs disagree");

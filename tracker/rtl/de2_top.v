@@ -4,7 +4,7 @@ module de2_top(
     input CLOCK_50, input [0:0] KEY, input [3:0] SW,
     input HUSKY_RX, output HUSKY_TX, output PAN_PWM, output TILT_PWM,
     output DIAG_TX,
-    output [8:0] LEDR, output [1:0] LEDG
+    output [8:0] LEDR, output [2:0] LEDG
 );
     reg [1:0] reset_pipe=0;
     always @(posedge CLOCK_50 or negedge KEY[0]) begin
@@ -43,7 +43,7 @@ module de2_top(
     always @(posedge CLOCK_50) begin
         if (!resetn) heartbeat<=0; else if (round_finished) heartbeat<=!heartbeat;
     end
-    // LEDG: alert level >= 1, alert level 2 (threat).
-    assign LEDG={alert_level[1],|alert_level};
+    // LEDG0 confirmed drone (1 or 2), LEDG1 threat (2), LEDG2 judged bird (3).
+    assign LEDG={alert_level==2'd3,alert_level==2'd2,alert_level==2'd1 || alert_level==2'd2};
     assign LEDR={diagnostic_overflow,heartbeat,sw_sync[2],sw_sync[0],|cpu_traps,vote_error,mismatch,comm_error,target_valid};
 endmodule

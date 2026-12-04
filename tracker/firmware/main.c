@@ -21,6 +21,7 @@ int main(void)
 {
     u32 last_sequence = 0;
     int seen = 0, miss = 0, idx = 0, filled = 0, level = 0, last_alert = 0;
+    int flutter = 0, prev_size = 0, prev_change = 0;
     int ring[8][3]; /* {world x, world y, size}; asm keeps it at 0x1000 */
     for (;;) {
         u32 sequence = REG(0x00);
@@ -36,8 +37,13 @@ int main(void)
 
         /* Multi-frame alert judgment. Communication error holds the output. */
         if (!(flags & 2u)) {
+            if (flags & 16u && !(flags & 1u)) { /* camera says bird ID */
+                miss = seen = filled = level = flutter = 0;
+                alert = (flags & 4u) ? 2 : 3;
+                goto track;
+            }
             if (!(flags & 1u)) {
-                if (++miss >= MISS_LIMIT) { miss = MISS_LIMIT; seen = filled = level = 0; }
+                if (++miss >= MISS_LIMIT) { miss = MISS_LIMIT; seen = filled = level = flutter = 0; }
             } else {
                 int wx = x - IMAGE_WIDTH / 2, wy = y - IMAGE_HEIGHT / 2;
                 int size = (int)REG(0x28) + (int)REG(0x2c);
@@ -47,18 +53,25 @@ int main(void)
                     wx += PAN_DIRECTION * ((pan - SERVO_CENTER_US) << WORLD_SHIFT);
                     wy += TILT_DIRECTION * ((tilt - SERVO_CENTER_US) << WORLD_SHIFT);
                 }
-                if (filled == 8 && seen >= CONFIRM_FRAMES &&
+                int change = size - prev_size;
+                if (filled >= 2) { /* flapping: size change flips sign */
+                    flutter += iabs(change - prev_change) - (flutter >> 3);
+                }
+                prev_change = change; prev_size = size;
+                if (filled == 8 && seen >= CONFIRM_FRAMES && level != 3 &&
                     (size - ring[idx][2] >= APPROACH_DELTA ||
                      iabs(wx - ring[idx][0]) + iabs(wy - ring[idx][1]) >= MOVE_DELTA))
                     level = 2;
                 ring[idx][0] = wx; ring[idx][1] = wy; ring[idx][2] = size;
                 idx = (idx + 1) & 7;
                 if (filled < 8) filled++;
-                if (seen >= CONFIRM_FRAMES && level == 0) level = 1;
+                if (seen >= CONFIRM_FRAMES && filled == 8 && flutter >= FLUTTER_LIMIT) level = 3;
+                else if (seen >= CONFIRM_FRAMES && level == 0) level = 1;
             }
             alert = level;
-            if (flags & 4u) alert = (flags & 1u) ? 2 : 0; /* judge off baseline */
+            if (flags & 4u) alert = (flags & 17u) ? 2 : 0; /* judge off baseline */
         }
+track:
 
         /* No target or communication error: keep the last accepted command. */
         if ((flags & 3u) == 1u) {

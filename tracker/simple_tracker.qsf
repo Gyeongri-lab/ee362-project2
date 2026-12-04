@@ -25,6 +25,7 @@ set_location_assignment PIN_P25 -to SW[2]
 set_location_assignment PIN_AE14 -to SW[3]
 set_location_assignment PIN_AE22 -to LEDG[0]
 set_location_assignment PIN_AF22 -to LEDG[1]
+set_location_assignment PIN_W19 -to LEDG[2]
 set_location_assignment PIN_D25 -to HUSKY_RX
 set_location_assignment PIN_J22 -to HUSKY_TX
 set_location_assignment PIN_E26 -to PAN_PWM
@@ -48,6 +49,7 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[2]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to SW[3]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDG[0]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDG[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDG[2]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HUSKY_RX
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HUSKY_TX
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to PAN_PWM

@@ -19,13 +19,14 @@ module tracker_system #(
     wire sample_strobe;
     wire [15:0] sample_x,sample_y,sample_w,sample_h,sample_frame;
     reg busy;
+    wire other_seen;
     huskylens #(
         .CLOCK_HZ(CLOCK_HZ),.BAUD(BAUD),.BOOT_MS(BOOT_MS),.POLL_MS(POLL_MS),
         .TIMEOUT_MS(REPLY_TIMEOUT_MS),.IMAGE_WIDTH(`CFG_IMAGE_WIDTH),.IMAGE_HEIGHT(`CFG_IMAGE_HEIGHT),
-        .TARGET_ID(`CFG_TARGET_ID)
+        .TARGET_ID(`CFG_TARGET_ID),.ALGORITHM(`CFG_HUSKY_ALGORITHM),.OTHER_ID(`CFG_BIRD_ID)
     ) u_camera(
         .clk(clk),.resetn(resetn),.can_request(!busy),.rx(uart_rx_pin),.tx(uart_tx_pin),
-        .sample_strobe(sample_strobe),.target_valid(target_valid),.comm_error(comm_error),
+        .sample_strobe(sample_strobe),.target_valid(target_valid),.comm_error(comm_error),.other_seen(other_seen),
         .x(sample_x),.y(sample_y),.w(sample_w),.h(sample_h),.link_ready(link_ready),.frame_number(sample_frame)
     );
 
@@ -100,7 +101,7 @@ module tracker_system #(
             diagnostic_data[416+:32]<=start_tick;
             diagnostic_data[448+:32]<=cycle_tick;
             diagnostic_data[480+:8]<={6'b0,success ? selected_alert : alert_level};
-            diagnostic_data[488+:8]<={4'b0,input_flags[3:0]};
+            diagnostic_data[488+:8]<={3'b0,input_flags[4:0]};
         end
     endtask
 
@@ -117,7 +118,7 @@ module tracker_system #(
           cycle_tick<=cycle_tick+1;
           if (!busy && sample_strobe) begin
             sequence<=sequence==32'hffffffff ? 32'd1 : sequence+1;
-            input_flags<={28'b0,pwm_enable,judge_off,comm_error,target_valid};
+            input_flags<={27'b0,other_seen,pwm_enable,judge_off,comm_error,target_valid};
             input_x<=sample_x; input_y<=sample_y; input_w<=sample_w; input_h<=sample_h;
             input_frame<=sample_frame; start_tick<=cycle_tick; round_pwm<=pwm_enable;
             previous_pan<=pan_us; previous_tilt<=tilt_us;
