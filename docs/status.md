@@ -5,7 +5,13 @@
 - RTL: HuskyLens 박스 폭·높이를 CPU로 전달, CPU 결과를 {경보, 틸트, 팬} 48비트로 넓혀 다수결, SW3(판단 끔)·LEDG[1:0](경보) 추가. 핀은 DE2 매뉴얼로 확인
 - 펌웨어: main.S에 판단 추가 (추적 부분은 그대로). main.c도 같은 동작으로 갱신 (빌드 기본은 main.S)
 - 검증: tracker/sim/tb_alert.v (실제 펌웨어, 레벨 전이·카메라 이동 보정·판단 끔), 기존 5개 회귀 통과 (run_sim.py)
-- 안 한 것: Quartus 합성·핀 배치 확인, 보드 다운로드, 카메라·서보 실물 동작, 카메라가 움직일 때 인식 유지 실측, WORLD_SHIFT(서보 µs당 픽셀) 보정
+- Quartus 13.0sp1 빌드 (2026-12-04, tracker/에서 map·fit·sta·asm 직접 실행 + scripts/check_build.py): 성공, Error·Critical Warning 없음
+  - 7,713 / 33,216 LE (23%), 레지스터 3,980, 메모리 202,752비트 (42%), M4K 54/105, 핀 22개
+  - 최소 slack 0.215 ns (음수 없음). 팀원 병합 전 빌드는 7,342 LE
+  - SW[3]=AE14, LEDG[0]=AE22, LEDG[1]=AF22, 3.3-V LVTTL로 배치됨을 fit 보고서에서 확인
+  - LEDG 출력 제약을 simple_tracker.sdc에 추가 (빠지면 check_build가 실패)
+  - SOF: tracker/output_files/simple_tracker.sof (git 제외, 빌드로 다시 생성)
+- 안 한 것: 보드 다운로드, 카메라·서보 실물 동작, 카메라가 움직일 때 인식 유지 실측, WORLD_SHIFT(서보 µs당 픽셀) 보정
 
 ## T0 (2026-11-30)
 
