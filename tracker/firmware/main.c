@@ -37,9 +37,14 @@ int main(void)
 
         /* Multi-frame alert judgment. Communication error holds the output. */
         if (!(flags & 2u)) {
+            if (flags & 4u) { /* judge off baseline; judgment restarts from zero when turned on */
+                miss = seen = filled = level = flutter = 0;
+                alert = (flags & 17u) ? 2 : 0;
+                goto track;
+            }
             if (flags & 16u && !(flags & 1u)) { /* camera says bird ID */
                 miss = seen = filled = level = flutter = 0;
-                alert = (flags & 4u) ? 2 : 3;
+                alert = 3;
                 goto track;
             }
             if (!(flags & 1u)) {
@@ -73,7 +78,6 @@ int main(void)
                 }
             }
             alert = level;
-            if (flags & 4u) alert = (flags & 17u) ? 2 : 0; /* judge off baseline */
         }
 track:
 

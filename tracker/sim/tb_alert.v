@@ -97,6 +97,12 @@ module tb_alert;
         round(E|J,0,CENTER,40,2);
         round(J,0,CENTER,40,0);
         lose(0);
+        // 10b. Judge off clears a confirmed track: turning it back on
+        //      starts confirmation from zero.
+        for(k=1;k<=C;k=k+1) round(P,CX,CENTER,40,k<C ? 0 : 1);
+        round(P|J,CX,CENTER,40,2);
+        for(k=1;k<=C;k=k+1) round(P,CX,CENTER,40,k<C ? 0 : 1);
+        lose(1);
         // 11. Camera classifies the object as the bird ID: level 3 at once,
         //     baseline still alerts; a drone afterwards starts confirmation again.
         for(k=1;k<=C;k=k+1) round(P,CX,CENTER,40,k<C ? 0 : 1);
@@ -157,9 +163,11 @@ module tb_alert;
         end
         lose(2);
         // 16. Intermittent detections never confirm; consecutive ones do.
-        for(k=1;k<=2*C;k=k+1) round((k & 1) ? P : 0,CX,CENTER,40,0);
-        for(k=1;k<=C;k=k+1) round(P,CX,CENTER,40,k<C ? 0 : 1);
-        lose(1);
+        if(C>1) begin // with CONFIRM_FRAMES=1 every detection confirms at once
+            for(k=1;k<=2*C;k=k+1) round((k & 1) ? P : 0,CX,CENTER,40,0);
+            for(k=1;k<=C;k=k+1) round(P,CX,CENTER,40,k<C ? 0 : 1);
+            lose(1);
+        end
 
         $display("PASS alert: %0d checked rounds on an actual RV32I core",checked);
         $finish;

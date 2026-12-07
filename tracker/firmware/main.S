@@ -32,6 +32,21 @@ poll:
     mv a2, s8
     andi t1, t3, 2
     bne t1, zero, track
+# Judge off (SW3) is the baseline: alert 2 on any detection, else 0.
+# Judgment state is cleared so it restarts from zero when turned back on.
+    andi t1, t3, 4
+    beq t1, zero, judge
+    li s2, 0
+    li s3, 0
+    li s5, 0
+    li s6, 0
+    li s9, 0
+    li a2, 0
+    andi t1, t3, 17
+    beq t1, zero, track
+    li a2, 2
+    j track
+judge:
     andi t1, t3, 1
     bne t1, zero, present
     andi t1, t3, 16
@@ -61,9 +76,6 @@ other:
     li s6, 0
     li s9, 0
     li a2, 3
-    andi t2, t3, 4
-    beq t2, zero, track
-    li a2, 2
     j track
 
 present:
@@ -173,15 +185,8 @@ level1:
     bne s6, zero, select
     li s6, 1
 
-# Judge off (SW3) is the baseline: alert 2 on any detection, else 0.
 select:
     mv a2, s6
-    andi t2, t3, 4
-    beq t2, zero, track
-    li a2, 0
-    andi t2, t3, 17
-    beq t2, zero, track
-    li a2, 2
 
 # ---- Tracking, unchanged from the teammate's version. ----
 track:

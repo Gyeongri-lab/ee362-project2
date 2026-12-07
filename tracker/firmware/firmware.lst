@@ -18,155 +18,158 @@
 0044: 00442e03  lw t3, 4(s0)
 0048: 000c0613  addi a2, s8, 0
 004c: 002e7313  andi t1, t3, 2
-0050: 1c031663  bne t1, zero, track
-0054: 001e7313  andi t1, t3, 1
-0058: 06031263  bne t1, zero, present
-005c: 010e7313  andi t1, t3, 16
-0060: 02031a63  bne t1, zero, other
-0064: 00198993  addi s3, s3, 1
-0068: 00300393  addi t2, zero, 3
-006c: 00795463  bge s2, t2, miss_limit
-0070: 00000913  addi s2, zero, 0
-0074: 00500393  addi t2, zero, 5
-0078: 1879c463  blt s3, t2, select
-007c: 00038993  addi s3, t2, 0
-0080: 00000913  addi s2, zero, 0
-0084: 00000a93  addi s5, zero, 0
-0088: 00000b13  addi s6, zero, 0
-008c: 00000c93  addi s9, zero, 0
-0090: 1700006f  jal zero, select
-0094: 00000993  addi s3, zero, 0
-0098: 00000913  addi s2, zero, 0
-009c: 00000a93  addi s5, zero, 0
-00a0: 00000b13  addi s6, zero, 0
-00a4: 00000c93  addi s9, zero, 0
-00a8: 00300613  addi a2, zero, 3
-00ac: 004e7393  andi t2, t3, 4
-00b0: 16038663  beq t2, zero, track
-00b4: 00200613  addi a2, zero, 2
-00b8: 1640006f  jal zero, track
-00bc: 00000993  addi s3, zero, 0
-00c0: 00300393  addi t2, zero, 3
-00c4: 00795463  bge s2, t2, world
-00c8: 00190913  addi s2, s2, 1
-00cc: 00842303  lw t1, 8(s0)
-00d0: f6030313  addi t1, t1, -160
-00d4: 00c42f03  lw t5, 12(s0)
-00d8: f88f0f13  addi t5, t5, -120
-00dc: 008e7393  andi t2, t3, 8
-00e0: 02038263  beq t2, zero, size
-00e4: 5dc00e93  addi t4, zero, 1500
-00e8: 41d50eb3  sub t4, a0, t4
-00ec: 000e9e93  slli t4, t4, 0
-00f0: 01d30333  add t1, t1, t4
-00f4: 5dc00e93  addi t4, zero, 1500
-00f8: 41d58eb3  sub t4, a1, t4
-00fc: 000e9e93  slli t4, t4, 0
-0100: 01df0f33  add t5, t5, t4
-0104: 02842f83  lw t6, 40(s0)
-0108: 02c42e83  lw t4, 44(s0)
-010c: 01df8fb3  add t6, t6, t4
-0110: 41af88b3  sub a7, t6, s10
-0114: 00200393  addi t2, zero, 2
-0118: 007ace63  blt s5, t2, flutter_done
-011c: 41b88eb3  sub t4, a7, s11
-0120: 000ed463  bge t4, zero, flutter_add
-0124: 41d00eb3  sub t4, zero, t4
-0128: 403cd393  srai t2, s9, 3
-012c: 407c8cb3  sub s9, s9, t2
-0130: 01dc8cb3  add s9, s9, t4
-0134: 00088d93  addi s11, a7, 0
-0138: 000f8d13  addi s10, t6, 0
-013c: 014b86b3  add a3, s7, s4
-0140: 00800393  addi t2, zero, 8
-0144: 047aca63  blt s5, t2, store
-0148: 0086a803  lw a6, 8(a3)
-014c: 410f8833  sub a6, t6, a6
-0150: 01400393  addi t2, zero, 20
-0154: 02785863  bge a6, t2, threat
-0158: 0006a703  lw a4, 0(a3)
-015c: 40e30733  sub a4, t1, a4
-0160: 00075463  bge a4, zero, abs_y
-0164: 40e00733  sub a4, zero, a4
-0168: 0046a783  lw a5, 4(a3)
-016c: 40ff07b3  sub a5, t5, a5
-0170: 0007d463  bge a5, zero, move_sum
-0174: 40f007b3  sub a5, zero, a5
-0178: 00f70733  add a4, a4, a5
-017c: 02800393  addi t2, zero, 40
-0180: 00774c63  blt a4, t2, store
-0184: 00300393  addi t2, zero, 3
-0188: 00794863  blt s2, t2, store
-018c: 00300393  addi t2, zero, 3
-0190: 007b0463  beq s6, t2, store
-0194: 00200b13  addi s6, zero, 2
-0198: 0066a023  sw t1, 0(a3)
-019c: 01e6a223  sw t5, 4(a3)
-01a0: 01f6a423  sw t6, 8(a3)
-01a4: 00ca0a13  addi s4, s4, 12
-01a8: 06000393  addi t2, zero, 96
-01ac: 007a4463  blt s4, t2, count
-01b0: 00000a13  addi s4, zero, 0
-01b4: 00800393  addi t2, zero, 8
-01b8: 007ad463  bge s5, t2, confirm
-01bc: 001a8a93  addi s5, s5, 1
-01c0: 00300393  addi t2, zero, 3
-01c4: 02794e63  blt s2, t2, select
-01c8: 00300393  addi t2, zero, 3
-01cc: 007b1a63  bne s6, t2, flutter_enter
-01d0: 02000393  addi t2, zero, 32
-01d4: 027cd663  bge s9, t2, select
-01d8: 00100b13  addi s6, zero, 1
-01dc: 0240006f  jal zero, select
-01e0: 00800393  addi t2, zero, 8
-01e4: 007aca63  blt s5, t2, level1
-01e8: 04000393  addi t2, zero, 64
-01ec: 007cc663  blt s9, t2, level1
-01f0: 00300b13  addi s6, zero, 3
-01f4: 00c0006f  jal zero, select
-01f8: 000b1463  bne s6, zero, select
+0050: 1c031c63  bne t1, zero, track
+0054: 004e7313  andi t1, t3, 4
+0058: 02030663  beq t1, zero, judge
+005c: 00000913  addi s2, zero, 0
+0060: 00000993  addi s3, zero, 0
+0064: 00000a93  addi s5, zero, 0
+0068: 00000b13  addi s6, zero, 0
+006c: 00000c93  addi s9, zero, 0
+0070: 00000613  addi a2, zero, 0
+0074: 011e7313  andi t1, t3, 17
+0078: 1a030863  beq t1, zero, track
+007c: 00200613  addi a2, zero, 2
+0080: 1a80006f  jal zero, track
+0084: 001e7313  andi t1, t3, 1
+0088: 04031c63  bne t1, zero, present
+008c: 010e7313  andi t1, t3, 16
+0090: 02031a63  bne t1, zero, other
+0094: 00198993  addi s3, s3, 1
+0098: 00300393  addi t2, zero, 3
+009c: 00795463  bge s2, t2, miss_limit
+00a0: 00000913  addi s2, zero, 0
+00a4: 00500393  addi t2, zero, 5
+00a8: 1679ce63  blt s3, t2, select
+00ac: 00038993  addi s3, t2, 0
+00b0: 00000913  addi s2, zero, 0
+00b4: 00000a93  addi s5, zero, 0
+00b8: 00000b13  addi s6, zero, 0
+00bc: 00000c93  addi s9, zero, 0
+00c0: 1640006f  jal zero, select
+00c4: 00000993  addi s3, zero, 0
+00c8: 00000913  addi s2, zero, 0
+00cc: 00000a93  addi s5, zero, 0
+00d0: 00000b13  addi s6, zero, 0
+00d4: 00000c93  addi s9, zero, 0
+00d8: 00300613  addi a2, zero, 3
+00dc: 14c0006f  jal zero, track
+00e0: 00000993  addi s3, zero, 0
+00e4: 00300393  addi t2, zero, 3
+00e8: 00795463  bge s2, t2, world
+00ec: 00190913  addi s2, s2, 1
+00f0: 00842303  lw t1, 8(s0)
+00f4: f6030313  addi t1, t1, -160
+00f8: 00c42f03  lw t5, 12(s0)
+00fc: f88f0f13  addi t5, t5, -120
+0100: 008e7393  andi t2, t3, 8
+0104: 02038263  beq t2, zero, size
+0108: 5dc00e93  addi t4, zero, 1500
+010c: 41d50eb3  sub t4, a0, t4
+0110: 000e9e93  slli t4, t4, 0
+0114: 01d30333  add t1, t1, t4
+0118: 5dc00e93  addi t4, zero, 1500
+011c: 41d58eb3  sub t4, a1, t4
+0120: 000e9e93  slli t4, t4, 0
+0124: 01df0f33  add t5, t5, t4
+0128: 02842f83  lw t6, 40(s0)
+012c: 02c42e83  lw t4, 44(s0)
+0130: 01df8fb3  add t6, t6, t4
+0134: 41af88b3  sub a7, t6, s10
+0138: 00200393  addi t2, zero, 2
+013c: 007ace63  blt s5, t2, flutter_done
+0140: 41b88eb3  sub t4, a7, s11
+0144: 000ed463  bge t4, zero, flutter_add
+0148: 41d00eb3  sub t4, zero, t4
+014c: 403cd393  srai t2, s9, 3
+0150: 407c8cb3  sub s9, s9, t2
+0154: 01dc8cb3  add s9, s9, t4
+0158: 00088d93  addi s11, a7, 0
+015c: 000f8d13  addi s10, t6, 0
+0160: 014b86b3  add a3, s7, s4
+0164: 00800393  addi t2, zero, 8
+0168: 047aca63  blt s5, t2, store
+016c: 0086a803  lw a6, 8(a3)
+0170: 410f8833  sub a6, t6, a6
+0174: 01400393  addi t2, zero, 20
+0178: 02785863  bge a6, t2, threat
+017c: 0006a703  lw a4, 0(a3)
+0180: 40e30733  sub a4, t1, a4
+0184: 00075463  bge a4, zero, abs_y
+0188: 40e00733  sub a4, zero, a4
+018c: 0046a783  lw a5, 4(a3)
+0190: 40ff07b3  sub a5, t5, a5
+0194: 0007d463  bge a5, zero, move_sum
+0198: 40f007b3  sub a5, zero, a5
+019c: 00f70733  add a4, a4, a5
+01a0: 02800393  addi t2, zero, 40
+01a4: 00774c63  blt a4, t2, store
+01a8: 00300393  addi t2, zero, 3
+01ac: 00794863  blt s2, t2, store
+01b0: 00300393  addi t2, zero, 3
+01b4: 007b0463  beq s6, t2, store
+01b8: 00200b13  addi s6, zero, 2
+01bc: 0066a023  sw t1, 0(a3)
+01c0: 01e6a223  sw t5, 4(a3)
+01c4: 01f6a423  sw t6, 8(a3)
+01c8: 00ca0a13  addi s4, s4, 12
+01cc: 06000393  addi t2, zero, 96
+01d0: 007a4463  blt s4, t2, count
+01d4: 00000a13  addi s4, zero, 0
+01d8: 00800393  addi t2, zero, 8
+01dc: 007ad463  bge s5, t2, confirm
+01e0: 001a8a93  addi s5, s5, 1
+01e4: 00300393  addi t2, zero, 3
+01e8: 02794e63  blt s2, t2, select
+01ec: 00300393  addi t2, zero, 3
+01f0: 007b1a63  bne s6, t2, flutter_enter
+01f4: 02000393  addi t2, zero, 32
+01f8: 027cd663  bge s9, t2, select
 01fc: 00100b13  addi s6, zero, 1
-0200: 000b0613  addi a2, s6, 0
-0204: 004e7393  andi t2, t3, 4
-0208: 00038a63  beq t2, zero, track
-020c: 00000613  addi a2, zero, 0
-0210: 011e7393  andi t2, t3, 17
-0214: 00038463  beq t2, zero, track
-0218: 00200613  addi a2, zero, 2
-021c: 00442303  lw t1, 4(s0)
-0220: 00337313  andi t1, t1, 3
-0224: 00100393  addi t2, zero, 1
-0228: 02731e63  bne t1, t2, clamp_pan_min
-022c: 00842303  lw t1, 8(s0)
-0230: 0aa00393  addi t2, zero, 170
-0234: 0063d463  bge t2, t1, pan_left
-0238: 00a50513  addi a0, a0, 10
-023c: 09600393  addi t2, zero, 150
-0240: 00735463  bge t1, t2, tilt_down
-0244: ff650513  addi a0, a0, -10
-0248: 00c42303  lw t1, 12(s0)
-024c: 08200393  addi t2, zero, 130
-0250: 0063d463  bge t2, t1, tilt_up
-0254: 00a58593  addi a1, a1, 10
-0258: 06e00393  addi t2, zero, 110
-025c: 00735463  bge t1, t2, clamp_pan_min
-0260: ff658593  addi a1, a1, -10
-0264: 51400313  addi t1, zero, 1300
-0268: 00655463  bge a0, t1, clamp_pan_max
-026c: 00030513  addi a0, t1, 0
-0270: 6a400313  addi t1, zero, 1700
-0274: 00a35463  bge t1, a0, clamp_tilt_min
+0200: 0240006f  jal zero, select
+0204: 00800393  addi t2, zero, 8
+0208: 007aca63  blt s5, t2, level1
+020c: 04000393  addi t2, zero, 64
+0210: 007cc663  blt s9, t2, level1
+0214: 00300b13  addi s6, zero, 3
+0218: 00c0006f  jal zero, select
+021c: 000b1463  bne s6, zero, select
+0220: 00100b13  addi s6, zero, 1
+0224: 000b0613  addi a2, s6, 0
+0228: 00442303  lw t1, 4(s0)
+022c: 00337313  andi t1, t1, 3
+0230: 00100393  addi t2, zero, 1
+0234: 02731e63  bne t1, t2, clamp_pan_min
+0238: 00842303  lw t1, 8(s0)
+023c: 0aa00393  addi t2, zero, 170
+0240: 0063d463  bge t2, t1, pan_left
+0244: 00a50513  addi a0, a0, 10
+0248: 09600393  addi t2, zero, 150
+024c: 00735463  bge t1, t2, tilt_down
+0250: ff650513  addi a0, a0, -10
+0254: 00c42303  lw t1, 12(s0)
+0258: 08200393  addi t2, zero, 130
+025c: 0063d463  bge t2, t1, tilt_up
+0260: 00a58593  addi a1, a1, 10
+0264: 06e00393  addi t2, zero, 110
+0268: 00735463  bge t1, t2, clamp_pan_min
+026c: ff658593  addi a1, a1, -10
+0270: 51400313  addi t1, zero, 1300
+0274: 00655463  bge a0, t1, clamp_pan_max
 0278: 00030513  addi a0, t1, 0
-027c: 51400313  addi t1, zero, 1300
-0280: 0065d463  bge a1, t1, clamp_tilt_max
-0284: 00030593  addi a1, t1, 0
-0288: 6a400313  addi t1, zero, 1700
-028c: 00b35463  bge t1, a1, publish
+027c: 6a400313  addi t1, zero, 1700
+0280: 00a35463  bge t1, a0, clamp_tilt_min
+0284: 00030513  addi a0, t1, 0
+0288: 51400313  addi t1, zero, 1300
+028c: 0065d463  bge a1, t1, clamp_tilt_max
 0290: 00030593  addi a1, t1, 0
-0294: 00a42c23  sw a0, 24(s0)
-0298: 00b42e23  sw a1, 28(s0)
-029c: 02c42223  sw a2, 36(s0)
-02a0: 02542023  sw t0, 32(s0)
-02a4: 00060c13  addi s8, a2, 0
-02a8: 00028493  addi s1, t0, 0
-02ac: d89ff06f  jal zero, poll
+0294: 6a400313  addi t1, zero, 1700
+0298: 00b35463  bge t1, a1, publish
+029c: 00030593  addi a1, t1, 0
+02a0: 00a42c23  sw a0, 24(s0)
+02a4: 00b42e23  sw a1, 28(s0)
+02a8: 02c42223  sw a2, 36(s0)
+02ac: 02542023  sw t0, 32(s0)
+02b0: 00060c13  addi s8, a2, 0
+02b4: 00028493  addi s1, t0, 0
+02b8: d7dff06f  jal zero, poll

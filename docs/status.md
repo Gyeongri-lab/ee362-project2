@@ -2,7 +2,7 @@
 
 ## 병합 (2026-12-04)
 - 팀원 추적기(tracker/)에 여러 프레임 경보 판단을 넣었다. 명세: docs/spec.md
-- RTL: HuskyLens 박스 폭·높이를 CPU로 전달, CPU 결과를 {경보, 틸트, 팬} 48비트로 넓혀 다수결, SW3(판단 끔)·LEDG[1:0](경보) 추가. 핀은 DE2 매뉴얼로 확인
+- RTL: HuskyLens 박스 폭·높이를 CPU로 전달, CPU 결과를 {경보, 틸트, 팬} 48비트로 넓혀 다수결, SW3(판단 끔)·LEDG[2:0](경보) 추가. 핀은 DE2 매뉴얼로 확인
 - 펌웨어: main.S에 판단 추가 (추적 부분은 그대로). main.c도 같은 동작으로 갱신 (빌드 기본은 main.S)
 - 검증: tracker/sim/tb_alert.v (실제 펌웨어, 레벨 전이·카메라 이동 보정·판단 끔), 기존 5개 회귀 통과 (run_sim.py)
 - Quartus 13.0sp1 빌드 (2026-12-04, tracker/에서 map·fit·sta·asm 직접 실행 + scripts/check_build.py): 성공, Error·Critical Warning 없음
@@ -11,6 +11,7 @@
   - SW[3]=AE14, LEDG[0]=AE22, LEDG[1]=AF22, 3.3-V LVTTL로 배치됨을 fit 보고서에서 확인
   - LEDG 출력 제약을 simple_tracker.sdc에 추가 (빠지면 check_build가 실패)
   - SOF: tracker/output_files/simple_tracker.sof (git 제외, 빌드로 다시 생성)
+- 판단 끔 상태 초기화 (2026-12-07): SW3=1 동안 판단 상태를 매 라운드 지워, 다시 켜면 확인을 처음부터 한다. 전에는 판단 끔 동안 뒤에서 확인이 쌓여 켬/끔 비교가 섞였다. CONFIRM_FRAMES 1·3·5 빌드 모두 시뮬레이션 통과, 7,686 LE, 최소 slack 0.215 ns
 - 드론/새 구분 추가 (2026-12-04): 카메라가 BIRD_ID로 분류하면 레벨 3, 드론 ID라도 상자 크기가 날갯짓처럼 들쭉날쭉하면 레벨 3, LEDG2(PIN_W19) 표시. 카메라 모드는 HUSKY_ALGORITHM(기본 1=객체 추적, 2=객체 인식)
   - 시뮬레이션 6개 통과, tb_alert 138라운드. Quartus: 7,644 LE (23%), 최소 slack 0.215 ns, Error·Critical Warning 없음, LEDG[2]=W19 배치 확인
   - 객체 인식 모드에서 드론이 어떤 종류로 잡히는지, FLUTTER_LIMIT(64) 적정값은 미확인
