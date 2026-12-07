@@ -1,0 +1,33 @@
+section { padding:128px 128px 160px; background:#FAFAF7; color:#14213D; font-family:'Noto Sans KR', Arial, sans-serif; display:flex; flex-direction:column; gap:48px; }
+section.dark { background:#14213D; color:#F4F3EE; justify-content:center; }
+h1 { font-size:88px; font-weight:700; line-height:1.2; margin:0; }
+h2 { font-size:56px; font-weight:700; line-height:1.25; margin:0; }
+h3 { font-size:32px; font-weight:700; line-height:1.3; margin:0 0 12px 0; color:#14213D; }
+p, li { font-size:32px; line-height:1.55; color:#4A5568; margin:0; }
+section.dark p { color:#C5CEDB; }
+.kicker { font-size:24px; font-weight:700; color:#C2410C; letter-spacing:1px; }
+section.dark .kicker { color:#F59E66; }
+.evi { position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6475; }
+.evi b { color:#C2410C; }
+.cols { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:56px; }
+.item { border-top:4px solid #14213D; padding-top:24px; }
+.item.key { border-top-color:#C2410C; }
+.num { font-size:120px; font-weight:700; line-height:1.15; color:#C2410C; margin:0 0 16px 0; }
+.blank { color:#C2410C; font-weight:700; }
+.mono { font-family:'JetBrains Mono', 'Courier New', monospace; }
+table { border-collapse:collapse; width:100%; }
+th { font-size:30px; text-align:left; padding:18px 24px; color:#14213D; border-bottom:3px solid #14213D; }
+td { font-size:30px; line-height:1.45; padding:18px 24px; border-bottom:1px solid #DDDAD0; color:#4A5568; vertical-align:top; }
+td.k { color:#14213D; font-weight:700; white-space:nowrap; }
+tr.key td { color:#14213D; background:#F6E7DD; }
+.flow { display:flex; align-items:center; gap:16px; }
+.box { flex:1; border:2px solid #14213D; border-radius:8px; padding:20px 16px; font-size:30px; font-weight:700; text-align:center; color:#14213D; }
+.box.key { background:#14213D; color:#F4F3EE; }
+.box span { display:block; font-size:24px; font-weight:400; }
+.arrow { font-size:32px; color:#C2410C; font-weight:700; }
+.big { font-size:40px; line-height:1.5; color:#14213D; }
+section.dark .big { color:#F4F3EE; }
+.kicker + h2 { margin-top:-28px; }
+.item p + p { margin-top:12px; }
+.bad { color:#14213D; font-weight:700; }
+section.dark .blank { color:#F59E66; }

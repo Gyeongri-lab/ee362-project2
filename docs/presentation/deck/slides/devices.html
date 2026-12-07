@@ -1,0 +1,12 @@
+<section id="devices">
+<p class="kicker">장치 활용</p>
+<h2>카메라는 보고, RISC-V는 판단한다</h2>
+<table>
+<tr><th>장치</th><th>맡은 일</th><th>이 장치를 쓴 이유</th></tr>
+<tr><td class="k">HuskyLens v1</td><td>프레임마다 물체 위치, 크기, 종류</td><td>학습과 인식이 카메라 안에 있어 FPGA에 영상 처리 회로가 필요 없다</td></tr>
+<tr class="key"><td class="k">PicoRV32 × 3</td><td>여러 프레임 경보 판단, 추적 지령 계산</td><td>판단 규칙을 펌웨어로 쉽게 바꾸고, 셋이 다수결해 한 코어가 틀려도 버틴다</td></tr>
+<tr><td class="k">FPGA 회로</td><td>UART 파서, 다수결, 서보 PWM, 진단 로그</td><td>세 코어에 같은 입력을 같은 라운드에 넣는다</td></tr>
+</table>
+<p class="evi"><b>근거</b> Quartus 합성: 7,686 LE (23%) · 보드 Altera DE2</p>
+<aside>평가표 3점 수준이 "활용 이유가 충분히 드러나지 않음"이다. 세 번째 열이 그 답이다.</aside>
+</section>

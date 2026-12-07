@@ -1,0 +1,13 @@
+<section id="demo">
+<p class="kicker">시연</p>
+<h2>코어 하나가 고장 나도 서보는 그대로 간다</h2>
+<table>
+<tr><th>SW0 (다수결)</th><th>SW1 (고장 주입)</th><th>서보</th></tr>
+<tr><td>끔 (CPU0 혼자)</td><td>끔</td><td>정상</td></tr>
+<tr><td>끔 (CPU0 혼자)</td><td>켬</td><td class="bad">틀어짐</td></tr>
+<tr class="key"><td>켬 (세 코어 다수결)</td><td>켬</td><td>정상 유지</td></tr>
+</table>
+<p>추적 시연: 카메라 앞 물체를 움직이면 팬·틸트 서보가 따라간다 <span class="blank">[영상]</span></p>
+<p class="evi"><b>근거</b> 주입 대상은 CPU0 팬 지령 비트 하나 · 경보 레벨에는 주입하지 않는다</p>
+<aside>"TMR이 경보 판단을 지킨다"고 말하지 않는다. 시연하는 것은 팬 지령 한 비트의 고장 가리기다.</aside>
+</section>

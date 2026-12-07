@@ -1,0 +1,18 @@
+<section id="system">
+<p class="kicker">구조</p>
+<h2>카메라 응답 하나가 한 라운드가 된다</h2>
+<div class="flow">
+<div class="box">HuskyLens<span>UART 9600</span></div><p class="arrow">→</p>
+<div class="box">UART 파서<span>x, y, w, h</span></div><p class="arrow">→</p>
+<div class="box key">RISC-V × 3<span>같은 펌웨어</span></div><p class="arrow">→</p>
+<div class="box">다수결<span>48비트</span></div><p class="arrow">→</p>
+<div class="box">서보 · LED<span>진단 로그</span></div>
+</div>
+<table>
+<tr><td class="k">라운드 고정</td><td>응답 하나를 묶어 세 코어에 같은 입력을 준다</td></tr>
+<tr><td class="k">48비트 다수결</td><td>{경보 레벨, 틸트, 팬}을 한 번에 투표한다</td></tr>
+<tr><td class="k">진단 로그</td><td>라운드마다 64바이트, 경보와 입력 플래그 포함</td></tr>
+</table>
+<p class="evi"><b>근거</b> 시뮬레이션 테스트벤치 6개 통과 · 최소 slack 0.215 ns · 추적·TMR 하드웨어는 팀원 설계 위에 경보 판단을 더함</p>
+<aside>팀원이 만든 추적기 위에 경보 판단을 얹었다는 점을 분명히 말한다.</aside>
+</section>
