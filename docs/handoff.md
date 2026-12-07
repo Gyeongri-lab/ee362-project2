@@ -6,7 +6,7 @@
 - 코드: `tracker/`. 최신 커밋 `6802c35` (main, push 완료). 시뮬레이션 6개 모두 통과, 경보 판단 테스트 297라운드.
 - 보드 시험: 아직 아무도 안 했다. 보드는 팀원에게 있다.
 - 팀원에게 보낼 파일: `tmp/share/ee362-project2_6802c35_보드테스트.zip` (안내서와 sof 3개 포함). zip 하나만 보내면 된다. `tmp/`는 git에 안 올라간다.
-- 발표 자료: claude.ai 아티팩트 https://claude.ai/artifact/1VuzusLQMg1xuuJ7ZXtLeJ (14장, 비공개). 원본 파일은 `docs/presentation/deck/`에 복사해 두었다.
+- 발표 자료: claude.ai 아티팩트 https://claude.ai/artifact/1VuzusLQMg1xuuJ7ZXtLeJ (15장, 비공개. 12-07 실험 장 개념도·firmware 장·결과 막대 추가, 버전 1796619261-da83. 표지는 위 밝게·아래 남색 띠, 2장 원문 캡처, 장 번호·쪽 번호, 각 장 노트 첫 줄에 평가 문구). 원본 파일은 `docs/presentation/deck/`에 복사해 두었다.
 
 ## 이번 대화에서 한 일
 1. 판단 끔(SW3=1) 동안 판단 상태를 매 라운드 지우도록 펌웨어 수정 (`tracker/firmware/main.S`, `main.c`). 전에는 꺼진 동안에도 뒤에서 확인이 쌓여 켬/끔 비교가 섞였다.
@@ -26,6 +26,8 @@
 | 표현방법 (동료평가) | 모든 장 제목을 주장 한 문장으로, 하단에 근거 한 줄. 14 close가 세 항목에 한 줄씩 답 |
 
 디자인 규칙: 배경 #FAFAF7, 글자 남색 #14213D, 강조 주황 #C2410C는 장마다 한 곳과 빈칸 `[__]`에만. 글꼴 Noto Sans KR. 본문 32px, 표 30px, 최소 24px.
+
+아티팩트 수정 주의: Slides는 grid-auto-*, white-space:pre, object-position, <pre>를 버린다(artifact-type/reference/format.md). 브라우저 미리보기로는 안 잡히니 이 목록을 먼저 확인한다.
 
 아티팩트 수정 방법: `docs/presentation/deck/`의 파일을 고친 뒤 claude-artifacts `publish_files`로 slug `04097cae-04dd-486f-8b59-34bf9d92f3f7`에 patch로 올린다(base_version은 `get_artifact`로 확인).
 
@@ -50,6 +52,7 @@
 - 원문 확인: NATO C-UAS Data Challenge 2026 (2026-12-21, nato.int 행사 페이지), NATO DIANA 2026 과제 10개 (nato.int 뉴스 2025-12-10), DIU C-UAS Low-Cost Sensing Challenge (diu.mil)
 - 미확인: DIANA "자율·무인체계" 과제 안의 대드론 문구(과제 PDF가 안 열림), NATO ACT 16·17차 광섬유 드론 챌린지(ACT 사이트 봇 차단, 언론 보도 기준). 발표 전에 사람이 브라우저로 열어 확인.
 - 유엔(UN) 대드론 챌린지는 찾지 못함.
+- 2장 캡처 원문(2026-12-07, 파일 `docs/presentation/deck/assets/`): C-UAS https://www.nato.int/en/work-with-us/business-and-project-opportunities/events/2026/12/nato-c-uas-data-challenge-2026 · DIANA https://www.nato.int/en/news-and-events/articles/news/2025/12/10/nato-defence-innovation-accelerator-announces-largest-ever-cohort-of-150-innovators-to-work-on-ten-defence-and-security-challenges-in-2026 · DIU https://www.diu.mil/latest/diu-presents-c-uas-low-cost-sensing-challenge
 
 ## 지켜야 할 것 (사용자 지시)
 - 보고는 한국어, 근거 없는 수치는 쓰지 않고 "미확인"으로.
