@@ -110,8 +110,8 @@ def check_fitted():
                 memories[int(lane[1])] = int(cells[5])
     if set(cores) != {0, 1, 2} or min(cores.values()) <= 0:
         raise SystemExit(f"Three separate fitted CPU instances not found: {cores}")
-    if memories != {0: 65536, 1: 65536, 2: 65536}:
-        raise SystemExit(f"Independent 8 KiB lane memories not found: {memories}")
+    if memories != {0: 16384, 1: 16384, 2: 16384}:
+        raise SystemExit(f"Independent 2 KiB lane memories not found: {memories}")
     slacks = [float(value) for value in re.findall(r"^Slack\s*:\s*(-?[\d.]+)", timing, re.M)]
     if len(slacks) < 6 or min(slacks) < 0:
         raise SystemExit(f"Timing did not pass all reported corners/checks: {slacks}")
@@ -119,7 +119,7 @@ def check_fitted():
         match = re.search(r";\s*" + name + r"\s*;\s*(\d+)\s*;\s*(\d+)\s*;", timing_full)
         if not match or match.groups() != ("0", "0"):
             raise SystemExit(f"Unexpected unconstrained paths: {name}")
-    print("PASS fitted design: 3 independent CPUs, 3 x 8 KiB RAM, nonnegative timing slack")
+    print("PASS fitted design: 3 independent CPUs, 3 x 2 KiB RAM, nonnegative timing slack")
     print(f"M4K blocks: {total_m4k}/105; minimum reported slack: {min(slacks):.3f} ns")
     return {"fitter": "PASS", "timing": "PASS", "cpu_logic_cells": cores,
             "lane_memory_bits": memories, "total_m4k": total_m4k,

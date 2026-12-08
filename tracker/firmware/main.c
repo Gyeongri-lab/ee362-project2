@@ -22,7 +22,7 @@ int main(void)
     u32 last_sequence = 0;
     int seen = 0, miss = 0, idx = 0, filled = 0, level = 0, last_alert = 0;
     int flutter = 0, prev_size = 0, prev_change = 0;
-    int ring[8][3]; /* {world x, world y, size}; asm keeps it at 0x1000 */
+    int ring[8][3]; /* {world x, world y, size}; asm keeps it at 0x700 */
     for (;;) {
         u32 sequence = REG(0x00);
         if (sequence == last_sequence) continue;

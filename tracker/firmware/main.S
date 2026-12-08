@@ -5,7 +5,7 @@
 # a0 = next pan pulse width (us), a1 = next tilt pulse width (us)
 # Alert state: s2 seen frames (saturates at CONFIRM), s3 consecutive misses,
 # s4 ring byte offset, s5 ring entries filled (max 8), s6 judged level,
-# s7 ring base (8 x {wx, wy, size} at 0x1000), s8 last published alert, a2 alert out
+# s7 ring base (8 x {wx, wy, size} at 0x700, top of the 2 KiB RAM), s8 last published alert, a2 alert out
 # s9 flutter score, s10 previous size, s11 previous size change
 # Levels: 0 none, 1 confirmed drone, 2 drone threat, 3 judged bird
 _start:
@@ -16,7 +16,7 @@ _start:
     li s4, 0
     li s5, 0
     li s6, 0
-    li s7, 0x1000
+    li s7, 0x700
     li s8, 0
     li s9, 0
     li s10, 0

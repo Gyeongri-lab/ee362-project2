@@ -3,7 +3,7 @@
 .option norvc
 .option norelax
 _start:
-    lui sp, 2                 # 8 KiB local memory; stack grows down
+    li sp, 0x800              # 2 KiB local memory; stack grows down
     la t0, __bss_start
     la t1, __bss_end
 1:

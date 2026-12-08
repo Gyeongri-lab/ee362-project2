@@ -15,7 +15,7 @@ HuskyLens v1 <--UART--> huskylens (요청·검사·대상 선택·프레임 중�
                            |
                     같은 회차 입력 고정
                        /   |   \
-                 PicoRV32 0/1/2 + 각자 8KiB 메모리
+                 PicoRV32 0/1/2 + 각자 2KiB 메모리
                        \   |   /
                  코어 0 출력 오류 주입·결과 선택
                            |
@@ -29,7 +29,7 @@ HuskyLens v1 <--UART--> huskylens (요청·검사·대상 선택·프레임 중�
 | `rtl/de2_top.v` | 스위치 동기화·리셋·LED·보드 신호·진단 출력 연결 |
 | `rtl/huskylens.v` | **v1** UART 프로토콜, 알고리즘 선택(`HUSKY_ALGORITHM`, 기본 Object Tracking), ID·프레임 검사, 대상 ID 여러 개면 가장 큰 상자 선택, 새 ID(`BIRD_ID`) 표시 |
 | `rtl/tracker_system.v` | 동일 회차 입력 배포·실제 CPU 3개·다수결·지령 제한·진단 스냅샷 |
-| `rtl/cpu_lane.v` | PicoRV32 한 개, 전용 8KiB 메모리, MMIO |
+| `rtl/cpu_lane.v` | PicoRV32 한 개, 전용 2KiB 메모리, MMIO |
 | `rtl/servo_pwm.v` | 팬·틸트 펄스, 프레임 경계에서 지령 반영 |
 | `rtl/diagnostic_uart.v` | 제어를 기다리게 하지 않는 진단 패킷 송신 |
 | `rtl/uart.v` | 8N1 송수신 |

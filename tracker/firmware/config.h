@@ -4,7 +4,7 @@
 #define DIAGNOSTIC_BAUD (115200)
 #define TARGET_ID (1)
 #define BOOT_MS (2000)
-#define POLL_MS (100)
+#define POLL_MS (20)
 #define REPLY_TIMEOUT_MS (1000)
 #define CPU_TIMEOUT_MS (10)
 #define IMAGE_WIDTH (320)

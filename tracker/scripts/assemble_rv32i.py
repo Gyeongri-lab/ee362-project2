@@ -105,6 +105,6 @@ def assemble(source, config):
             raise ValueError(f"Unsupported instruction {mnemonic}")
         words.append(word)
         listing.append(f"{pc:04x}: {word:08x}  {mnemonic} {', '.join(a)}")
-    if not words or len(words) * 4 > 8192:
+    if not words or len(words) * 4 > 2048:
         raise ValueError("Invalid firmware size")
     return words, "\n".join(listing) + "\n"

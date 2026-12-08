@@ -4,7 +4,7 @@
 `define CFG_DIAGNOSTIC_BAUD (115200)
 `define CFG_TARGET_ID (1)
 `define CFG_BOOT_MS (2000)
-`define CFG_POLL_MS (100)
+`define CFG_POLL_MS (20)
 `define CFG_REPLY_TIMEOUT_MS (1000)
 `define CFG_CPU_TIMEOUT_MS (10)
 `define CFG_IMAGE_WIDTH (320)

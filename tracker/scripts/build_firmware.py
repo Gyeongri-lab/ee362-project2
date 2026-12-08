@@ -12,6 +12,8 @@ import subprocess
 from assemble_rv32i import assemble
 
 ROOT = Path(__file__).resolve().parents[1]
+RAM_BYTES = 2048  # per-lane RAM; must match cpu_lane.v numwords_a x 4
+RING_BASE = 0x700  # main.S history ring (8 x 12 B); code must end below it
 
 
 def generate_config():
@@ -44,16 +46,16 @@ def generate_config():
 
 
 def write_images(image, loaded):
-    assert len(image) == 8192
-    words = struct.unpack("<2048I", image)
+    assert len(image) == RAM_BYTES
+    words = struct.unpack(f"<{RAM_BYTES // 4}I", image)
     (ROOT / "firmware/firmware.bin").write_bytes(image)
     (ROOT / "firmware/firmware.hex").write_text(
         "".join(f"{word:08x}\n" for word in words), encoding="ascii")
     (ROOT / "firmware/firmware.mif").write_text(
-        "WIDTH=32;\nDEPTH=2048;\nADDRESS_RADIX=HEX;\nDATA_RADIX=HEX;\nCONTENT BEGIN\n" +
+        f"WIDTH=32;\nDEPTH={RAM_BYTES // 4};\nADDRESS_RADIX=HEX;\nDATA_RADIX=HEX;\nCONTENT BEGIN\n" +
         "".join(f"{i:03X} : {word:08X};\n" for i, word in enumerate(words)) +
         "END;\n", encoding="ascii")
-    print(f"RV32I firmware: {loaded} bytes of 8192; HEX and MIF generated")
+    print(f"RV32I firmware: {loaded} bytes of {RAM_BYTES}; HEX and MIF generated")
 
 
 def make_images(elf_path):
@@ -62,7 +64,7 @@ def make_images(elf_path):
     assert struct.unpack_from("<H", raw, 18)[0] == 243, "Expected RISC-V ELF"
     phoff = struct.unpack_from("<I", raw, 28)[0]
     phsize, phnum = struct.unpack_from("<HH", raw, 42)
-    image = bytearray(8192)
+    image = bytearray(RAM_BYTES)
     loaded = 0
     for i in range(phnum):
         kind, offset, vaddr, paddr, size, memsize, flags, align = struct.unpack_from(
@@ -87,7 +89,8 @@ def main():
         config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
         words, listing = assemble((ROOT / "firmware/main.S").read_text(encoding="utf-8"), config)
         image = b"".join(struct.pack("<I", word) for word in words)
-        write_images(image.ljust(8192, b"\0"), len(image))
+        assert len(image) <= RING_BASE, "main.S code overlaps the history ring"
+        write_images(image.ljust(RAM_BYTES, b"\0"), len(image))
         (ROOT / "firmware/firmware.lst").write_text(listing, encoding="ascii")
         print("Source: firmware/main.S (Python-only build)")
         return

@@ -1,4 +1,4 @@
-// One PicoRV32, one independent 8 KiB memory, one set of MMIO result registers.
+// One PicoRV32, one independent 2 KiB memory, one set of MMIO result registers.
 // See firmware/main.c for the readable control algorithm.
 module cpu_lane(
     input clk, input resetn,
@@ -16,32 +16,32 @@ module cpu_lane(
     reg read_is_ram;
     wire [31:0] mem_rdata=read_is_ram ? ram_rdata : io_rdata;
     wire accept=resetn && mem_valid && !mem_ready;
-    wire ram_select=mem_addr[31:13]==0;
+    wire ram_select=mem_addr[31:11]==0;
     wire io_select=mem_addr[31:8]==24'h100000;
     reg [15:0] pending_pan, pending_tilt, pending_alert;
 
 `ifdef SIMULATION
-    reg [31:0] memory [0:2047];
+    reg [31:0] memory [0:511];
     reg [31:0] sim_rdata;
     assign ram_rdata=sim_rdata;
     initial $readmemh("firmware/firmware.hex",memory);
     always @(posedge clk) begin
-        sim_rdata<=memory[mem_addr[12:2]];
+        sim_rdata<=memory[mem_addr[10:2]];
         if (accept && ram_select) begin
-            if (mem_wstrb[0]) memory[mem_addr[12:2]][7:0]<=mem_wdata[7:0];
-            if (mem_wstrb[1]) memory[mem_addr[12:2]][15:8]<=mem_wdata[15:8];
-            if (mem_wstrb[2]) memory[mem_addr[12:2]][23:16]<=mem_wdata[23:16];
-            if (mem_wstrb[3]) memory[mem_addr[12:2]][31:24]<=mem_wdata[31:24];
+            if (mem_wstrb[0]) memory[mem_addr[10:2]][7:0]<=mem_wdata[7:0];
+            if (mem_wstrb[1]) memory[mem_addr[10:2]][15:8]<=mem_wdata[15:8];
+            if (mem_wstrb[2]) memory[mem_addr[10:2]][23:16]<=mem_wdata[23:16];
+            if (mem_wstrb[3]) memory[mem_addr[10:2]][31:24]<=mem_wdata[31:24];
         end
     end
 `else
     altsyncram #(
         .operation_mode("SINGLE_PORT"), .intended_device_family("Cyclone II"),
-        .ram_block_type("M4K"), .width_a(32), .widthad_a(11), .numwords_a(2048),
+        .ram_block_type("M4K"), .width_a(32), .widthad_a(9), .numwords_a(512),
         .width_byteena_a(4), .byte_size(8), .outdata_reg_a("UNREGISTERED"),
         .init_file("firmware/firmware.mif")
     ) u_ram(
-        .clock0(clk),.clocken0(1'b1),.aclr0(1'b0),.address_a(mem_addr[12:2]),
+        .clock0(clk),.clocken0(1'b1),.aclr0(1'b0),.address_a(mem_addr[10:2]),
         .data_a(mem_wdata),.wren_a(accept && ram_select && |mem_wstrb),
         .byteena_a(mem_wstrb),.rden_a(1'b1),.q_a(ram_rdata)
     );
