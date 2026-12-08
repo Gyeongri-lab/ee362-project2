@@ -6,7 +6,7 @@
 - 코드: `tracker/`. 최신 커밋 `6802c35` (main, push 완료). 시뮬레이션 6개 모두 통과, 경보 판단 테스트 297라운드.
 - 보드 시험: 아직 아무도 안 했다. 보드는 팀원에게 있다.
 - 팀원에게 보낼 파일: `tmp/share/ee362-project2_6802c35_보드테스트.zip` (안내서와 sof 3개 포함). zip 하나만 보내면 된다. `tmp/`는 git에 안 올라간다.
-- 발표 자료: claude.ai 아티팩트 https://claude.ai/artifact/1VuzusLQMg1xuuJ7ZXtLeJ (15장, 비공개. 12-07 실험 장 개념도·firmware 장·결과 막대 추가, 버전 1796619261-da83. 표지는 위 밝게·아래 남색 띠, 2장 원문 캡처, 장 번호·쪽 번호, 각 장 노트 첫 줄에 평가 문구). 원본 파일은 `docs/presentation/deck/`에 복사해 두었다.
+- 발표 자료: claude.ai 아티팩트 https://claude.ai/artifact/1VuzusLQMg1xuuJ7ZXtLeJ (16장, 비공개. 12-07 실험 장 개념도·firmware 장·결과 막대 추가, 12-09 7장 프로젝트 정의 추가·TMR·출처 문구 정정·LE 7,681(fe6b797), 버전 1796747875-fbaa. 표지는 위 밝게·아래 남색 띠, 2장 원문 캡처, 장 번호·쪽 번호, 각 장 노트 첫 줄에 평가 문구). 원본 파일은 `docs/presentation/deck/`에 복사해 두었다.
 
 ## 이번 대화에서 한 일
 1. 판단 끔(SW3=1) 동안 판단 상태를 매 라운드 지우도록 펌웨어 수정 (`tracker/firmware/main.S`, `main.c`). 전에는 꺼진 동안에도 뒤에서 확인이 쌓여 켬/끔 비교가 섞였다.

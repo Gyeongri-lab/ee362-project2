@@ -82,3 +82,6 @@ section.cover { justify-content:flex-start; padding-top:176px; }
 .slots { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; }
 .slot { height:150px; border:2px dashed #C9C6BC; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
 .slot p { font-size:26px; text-align:center; }
+.def { font-size:36px; line-height:1.5; font-weight:700; color:#14213D; }
+.defn .item p { font-size:28px; }
+.scope { font-size:26px; color:#5A6475; }
